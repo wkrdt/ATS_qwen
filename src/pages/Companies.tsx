@@ -546,6 +546,8 @@ export function CompaniesPage() {
                       <IconUpload size={11} className="shrink-0" />
                       {contract ? "Replace" : "Upload"}
                       <input
+                        id={`contract-upload-${c.id}`}
+                        name="contractUpload"
                         type="file"
                         accept="application/pdf"
                         className="hidden"
