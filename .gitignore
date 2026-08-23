@@ -1,5 +1,34 @@
-```typescript
-// No build artifacts, dependencies, or temporary files detected in changes
-// Only source file (src/types.ts) was modified
-// No ignores needed
+```
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+build/
+target/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# Editors
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Vite/Vitest cache
+.node/.vite/
 ```
