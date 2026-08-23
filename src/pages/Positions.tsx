@@ -42,6 +42,9 @@ interface PositionFormData {
   sourcingChannels?: string[];
   status: PositionStatus;
   phases?: { code: string; enabled: boolean; required: boolean }[];
+  visibleTo?: "ALL" | string[];
+  ownerRecruiterId?: string;
+  recruitmentReason?: string;
 }
 
 const DEFAULT_PHASES = [
@@ -294,6 +297,21 @@ export function PositionsPage() {
                               label="Required Skills"
                               value={pos.requiredSkills?.join(", ") || "Not specified"}
                             />
+                            <InfoField
+                              icon={<IconBriefcase size={14} />}
+                              label="Recruitment Reason"
+                              value={pos.recruitmentReason || "Not specified"}
+                            />
+                            <InfoField
+                              icon={<IconClock size={14} />}
+                              label="Hold Since"
+                              value={pos.holdSince ? timeAgo(pos.holdSince) : "N/A"}
+                            />
+                            <InfoField
+                              icon={<IconUsers size={14} />}
+                              label="Visible To"
+                              value={pos.visibleTo === "ALL" ? "All Recruiters" : "Specific Users"}
+                            />
                           </div>
                           {pos.jobDescription && (
                             <div className="mt-4 rounded-lg border border-linedark/50 bg-white p-4">
@@ -422,6 +440,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
     jobDescription: "",
     requiredSkills: [],
     sourcingChannels: [],
+    visibleTo: "ALL",
+    recruitmentReason: "",
   });
   const [skillInput, setSkillInput] = useState("");
   const [channelInput, setChannelInput] = useState("");
@@ -666,6 +686,21 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-pine-700">
+                  Recruitment Reason
+                </label>
+                <input
+                  type="text"
+                  value={formData.recruitmentReason || ""}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, recruitmentReason: e.target.value }))
+                  }
+                  className="mt-1 w-full rounded-lg border border-linedark/70 px-3 py-2.5 text-sm text-pine-950 focus:border-pine-800 focus:outline-none focus:ring-1 focus:ring-pine-800"
+                  placeholder="e.g., New hire, Replacement, Expansion"
+                />
               </div>
 
               <div>

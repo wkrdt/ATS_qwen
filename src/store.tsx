@@ -88,6 +88,9 @@ export interface PositionInput {
   sourcingChannels?: string[];
   status: Position["status"];
   phases?: RecruitmentPhase[];
+  visibleTo?: "ALL" | string[];
+  ownerRecruiterId?: string;
+  recruitmentReason?: string;
 }
 
 export interface CandidateInput {
@@ -386,6 +389,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         minSalary: input.minSalary ?? 0,
         maxSalary: input.maxSalary ?? 0,
         phases: input.phases ?? getDefaultPhases(),
+        visibleTo: input.visibleTo ?? "ALL",
+        ownerRecruiterId: input.ownerRecruiterId,
+        recruitmentReason: input.recruitmentReason,
         openedAt: now, 
         createdAt: now, 
         updatedAt: now 
