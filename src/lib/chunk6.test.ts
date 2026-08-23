@@ -39,7 +39,7 @@ import {
   ReportScope,
   Candidate,
   User,
-} from './types';
+} from '../types';
 
 describe('Chunk 6 - Evaluations, Rejection Taxonomy, Reports', () => {
   
