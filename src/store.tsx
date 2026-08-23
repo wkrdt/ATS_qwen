@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import type { ActivityKind, AuditLogEntry, Candidate, Company, Contract, DB, Position, Settings, Stage, SourcingResource, RecruitmentPhase, PositionStatus } from "./types";
 import { STATUS_TRANSITIONS } from "./types";
-import { mergeById, uid } from "./lib/utils";
+import { mergeById, uid, generateCID, normalizePhoneE164 } from "./lib/utils";
 import * as api from "./lib/api";
 import type { SheetName } from "./lib/api";
 import { buildSeed, EMPTY_DB } from "./data/seed";
@@ -101,6 +101,7 @@ export interface CandidateInput {
   stage: Stage;
   source: string;
   note: string;
+  cid?: string; // Optional CID - auto-generated if not provided
 }
 
 export interface ContractInput {
@@ -532,15 +533,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addCandidate = useCallback(
     (input: CandidateInput) => {
       const now = Date.now();
-      const rec: Candidate = { id: uid("k"), ...input, createdAt: now, updatedAt: now };
+      // Generate CID if not provided per PRD §6
+      const cid = input.cid || generateCID();
+      // Normalize phone to E.164 per PRD §7 Candidates
+      const normalizedPhone = normalizePhoneE164(input.phone) || input.phone;
+      
+      const rec: Candidate = { 
+        id: cid, 
+        fullName: input.name,
+        phone: normalizedPhone,
+        email: input.email,
+        positionId: input.positionId,
+        createdBy: "current_user", // TODO: Replace with actual user ID from context
+        status: "ACTIVE",
+        currentPhaseCode: undefined,
+        stage: input.stage,
+        source: input.source,
+        note: input.note,
+        createdAt: now, 
+        updatedAt: now 
+      };
       setDb((d) =>
         withLog(
           { ...d, candidates: [...d.candidates, rec] },
           "candidate",
-          `${rec.name} sourced via ${rec.source}`
+          `${rec.fullName} sourced via ${rec.source}`
         )
       );
-      pushRecord("Candidates", rec, rec.name);
+      pushRecord("Candidates", rec, rec.fullName);
       return rec.id;
     },
     [pushRecord]
@@ -550,9 +570,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (id: string, input: CandidateInput) => {
       let rec: Candidate | null = null;
       setDb((d) => {
-        const candidates = d.candidates.map((k) =>
-          k.id === id ? ((rec = { ...k, ...input, updatedAt: Date.now() }), rec) : k
-        );
+        const candidates = d.candidates.map((k) => {
+          if (k.id !== id) return k;
+          // Normalize phone if changed
+          const normalizedPhone = input.phone ? (normalizePhoneE164(input.phone) || input.phone) : k.phone;
+          rec = { 
+            ...k, 
+            fullName: input.name || k.fullName,
+            email: input.email || k.email,
+            phone: normalizedPhone,
+            positionId: input.positionId !== undefined ? input.positionId : k.positionId,
+            stage: input.stage || k.stage,
+            source: input.source || k.source,
+            note: input.note !== undefined ? input.note : k.note,
+            updatedAt: Date.now() 
+          };
+          return rec;
+        });
         return withLog({ ...d, candidates }, "candidate", `${input.name} profile updated`);
       });
       if (rec) pushRecord("Candidates", rec, input.name);
@@ -569,10 +603,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         withLog(
           { ...d, candidates: d.candidates.map((k) => (k.id === id ? rec : k)) },
           "candidate",
-          `${rec.name} moved to ${stage}`
+          `${rec.fullName} moved to ${stage}`
         )
       );
-      pushRecord("Candidates", rec, rec.name);
+      pushRecord("Candidates", rec, rec.fullName);
     },
     [pushRecord]
   );
@@ -582,7 +616,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const d = dbRef.current;
       const k = d.candidates.find((c) => c.id === id);
       const next: DB = { ...d, candidates: d.candidates.filter((c) => c.id !== id) };
-      setDb(withLog(next, "candidate", `${k?.name ?? "Candidate"} removed from pipeline`));
+      setDb(withLog(next, "candidate", `${k?.fullName ?? "Candidate"} removed from pipeline`));
       pushRemove("Candidates", id, "The deletion");
     },
     [pushRemove]
