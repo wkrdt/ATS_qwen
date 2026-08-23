@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import type { Candidate, Stage } from "../types";
-import { ACTIVE_STAGES, SOURCES, STAGE_META } from "../types";
+import { ACTIVE_STAGES, STAGE_META } from "../types";
 import { useStore, type CandidateInput } from "../store";
 import { timeAgo, generateCID, normalizePhoneE164, formatPhoneDisplay, makeWhatsAppLink, findDuplicateCandidates } from "../lib/utils";
 import { Avatar, Btn, Chip, EmptyState, Field, IconBtn, Select, SlideOver, TextArea, TextInput } from "../components/ui";
@@ -135,9 +135,13 @@ function CandidateForm({
             value={form.source} 
             onChange={(e) => setForm((f) => ({ ...f, source: e.target.value }))}
           >
-            {SOURCES.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
+            <option>LinkedIn</option>
+            <option>Glints</option>
+            <option>Kalibrr</option>
+            <option>JobStreet</option>
+            <option>Referral</option>
+            <option>Direct Application</option>
+            <option>Other</option>
           </Select>
         </Field>
       </div>
