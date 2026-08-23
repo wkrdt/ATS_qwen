@@ -2,73 +2,60 @@
 # Dependencies
 node_modules/
 
-# Vite/Vitest cache
-node_modules/.vite/
-
-# Compiled and build artifacts
-*.pyc
-__pycache__/
-*.o
-*.obj
+# Build artifacts
 dist/
 build/
 target/
-*.class
-*.so
-*.dll
-*.exe
 
-# Logs and temp files
+# Test coverage
+coverage/
+htmlcov/
+.nyc_output/
+.vitest/
+
+# Logs
 *.log
-*.tmp
-*.swp
-*.swo
 
-# Environment variables
+# Environment
 .env
 .env.local
-*.env.*
+.env.*
 
-# Editors and IDEs
+# Editors
 .vscode/
 .idea/
 *.swp
 *.swo
+*.tmp
 
-# System files
-.DS_Store
-Thumbs.db
-
-# Coverage reports
-coverage/
-htmlcov/
-.coverage
-
-# Python specific
-*.pyc
+# Python
 __pycache__/
+*.pyc
 *.pyo
 *.pyd
 .Python
 *.so
-.Python
-*.egg-info/
-.eggs/
+.coverage
 
-# Node.js specific
+# Node.js
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# MyPy cache
-.mypy_cache/
-.pytest_cache/
+# Compiled and binary files
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.a
+*.out
 
-# Gradle
-.gradle/
-build/
+# OS generated files
+.DS_Store
+Thumbs.db
 
-# Compressed files
+# Compression
 *.zip
 *.gz
 *.tar
@@ -91,4 +78,11 @@ build/
 *.tar.bz2
 *.tar.xz
 *.tar.zst
+
+# Cache directories
+.cache/
+.cargo/
+.mypy_cache/
+.pytest_cache/
+.hypothesis/
 ```
