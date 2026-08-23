@@ -373,7 +373,7 @@ export function CompaniesPage() {
   const getPositionCounts = (companyId: string) => {
     const positions = db.positions.filter((p) => p.companyId === companyId);
     const total = positions.length;
-    const open = positions.filter((p) => p.status === "Open").length;
+    const open = positions.filter((p) => p.requisitionStatus === "Open").length;
     return { total, open };
   };
 

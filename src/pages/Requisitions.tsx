@@ -26,21 +26,21 @@ interface PositionFormData {
   title: string;
   companyId: string;
   department?: string;
-  level?: "Junior" | "Mid" | "Senior" | "Lead" | "Manager";
+  level?: "Junior" | "Mid" | "Senior" | "Lead" | "Manager" | undefined;
   headcount: number;
   filledCount: number;
   minSalary: number;
   maxSalary: number;
   employmentType: "Full-time" | "Part-time" | "Contract";
   workLocation?: string;
-  workArrangement?: "On-site" | "Hybrid" | "Remote";
+  workArrangement?: "On-site" | "Hybrid" | "Remote" | undefined;
   targetDate?: number;
   hiringManagerName?: string;
   hiringManagerEmail?: string;
   jobDescription?: string;
   requiredSkills?: string[];
   sourcingChannels?: string[];
-  status: PositionStatus;
+  requisitionStatus: PositionStatus;
   phases?: { code: string; enabled: boolean; required: boolean }[];
   visibleTo?: "ALL" | string[];
   ownerRecruiterId?: string;
@@ -68,7 +68,7 @@ export function RequisitionsPage() {
       searchQuery === "" ||
       pos.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       pos.department?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === "ALL" || pos.status === statusFilter;
+    const matchesStatus = statusFilter === "ALL" || pos.requisitionStatus === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
@@ -89,9 +89,9 @@ export function RequisitionsPage() {
     toast("default", "Position deleted");
   };
 
-  const openCount = db.positions.filter((p) => p.status === "Open").length;
-  const onHoldCount = db.positions.filter((p) => p.status === "On Hold").length;
-  const filledCount = db.positions.filter((p) => p.status === "Filled").length;
+  const openCount = db.positions.filter((p) => p.requisitionStatus === "Open").length;
+  const onHoldCount = db.positions.filter((p) => p.requisitionStatus === "On Hold").length;
+  const filledCount = db.positions.filter((p) => p.requisitionStatus === "Filled").length;
 
   return (
     <div className="space-y-6">
@@ -244,10 +244,10 @@ export function RequisitionsPage() {
                       <td className="px-4 py-3">
                         <span
                           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium border ${
-                            STATUS_META[pos.status]
+                            STATUS_META[pos.requisitionStatus]
                           }`}
                         >
-                          {pos.status}
+                          {pos.requisitionStatus}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-pine-600">
@@ -438,7 +438,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
     employmentType: "Full-time",
     workLocation: "",
     workArrangement: "On-site",
-    status: "Open",
+    requisitionStatus: "Open",
     hiringManagerName: "",
     hiringManagerEmail: "",
     jobDescription: "",
@@ -693,11 +693,11 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
                 <select
                   id="position-status-select"
                   name="positionStatus"
-                  value={formData.status}
+                  value={formData.requisitionStatus}
                   onChange={(e) =>
                     setFormData((prev) => ({
                       ...prev,
-                      status: e.target.value as PositionStatus,
+                      requisitionStatus: e.target.value as PositionStatus,
                     }))
                   }
                   className="mt-1 w-full rounded-lg border border-linedark/70 px-3 py-2.5 text-sm text-pine-950 focus:border-pine-800 focus:outline-none focus:ring-1 focus:ring-pine-800"

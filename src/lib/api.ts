@@ -75,7 +75,7 @@ export async function getAll(url: string): Promise<DB> {
       companyId: str(r.companyId),
       title: str(r.title),
       type: (str(r.type) || "Full-time") as DB["positions"][number]["type"],
-      status: (str(r.status) || "Open") as DB["positions"][number]["status"],
+      requisitionStatus: (str(r.requisitionStatus) || "Open") as DB["positions"][number]["requisitionStatus"],
       salary: str(r.salary),
       openedAt: num(r.openedAt),
       createdAt: num(r.createdAt),

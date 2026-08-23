@@ -98,7 +98,7 @@ export interface PositionInput {
   jobDescription?: string;
   requiredSkills?: string[];
   sourcingChannels?: string[];
-  status: Position["status"];
+  requisitionStatus: Position["requisitionStatus"];
   phases?: RecruitmentPhase[];
   visibleTo?: "ALL" | string[];
   ownerRecruiterId?: string;
@@ -145,7 +145,7 @@ interface StoreValue {
 
   addPosition: (input: PositionInput) => string;
   updatePosition: (id: string, input: PositionInput) => void;
-  setPositionStatus: (id: string, status: Position["status"], reason?: string) => void;
+  setPositionStatus: (id: string, requisitionStatus: Position["requisitionStatus"], reason?: string) => void;
   configurePositionPhases: (id: string, phases: RecruitmentPhase[], reason: string) => void;
   deletePosition: (id: string) => void;
 
@@ -450,22 +450,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setPositionStatus = useCallback(
-    (id: string, status: Position["status"], reason?: string) => {
+    (id: string, requisitionStatus: Position["requisitionStatus"], reason?: string) => {
       const existing = dbRef.current.positions.find((p) => p.id === id);
-      if (!existing || existing.status === status) return;
+      if (!existing || existing.requisitionStatus === requisitionStatus) return;
       
       // Validate transition
-      const allowedTransitions = STATUS_TRANSITIONS[existing.status];
-      if (!allowedTransitions.includes(status)) {
-        toast("error", "Invalid status change", `Cannot move from ${existing.status} to ${status}.`);
+      const allowedTransitions = STATUS_TRANSITIONS[existing.requisitionStatus];
+      if (!allowedTransitions.includes(requisitionStatus)) {
+        toast("error", "Invalid status change", `Cannot move from ${existing.requisitionStatus} to ${requisitionStatus}.`);
         return;
       }
       
-      const updates: Partial<Position> = { status, updatedAt: Date.now() };
+      const updates: Partial<Position> = { requisitionStatus, updatedAt: Date.now() };
       // Set holdSince when moving to On Hold
-      if (status === "On Hold") {
+      if (requisitionStatus === "On Hold") {
         updates.holdSince = Date.now();
-      } else if (existing.holdSince && status !== "On Hold") {
+      } else if (existing.holdSince && requisitionStatus !== "On Hold") {
         // Clear holdSince when leaving On Hold
         delete updates.holdSince;
       }
@@ -474,7 +474,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         withLog(
           { ...d, positions: d.positions.map((p) => (p.id === id ? rec : p)) },
           "position",
-          `${rec.title} marked ${status}${reason ? ` (${reason})` : ""}`
+          `${rec.title} marked ${requisitionStatus}${reason ? ` (${reason})` : ""}`
         )
       );
       pushRecord("Positions", rec, rec.title);
@@ -483,9 +483,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       appendAuditLog({
         entityType: "Position",
         entityId: id,
-        field: "status",
-        oldValue: existing.status,
-        newValue: status,
+        field: "requisitionStatus",
+        oldValue: existing.requisitionStatus,
+        newValue: requisitionStatus,
         actor: "user",
         reason: reason || "",
         timestamp: Date.now(),

@@ -323,7 +323,7 @@ export function InterviewsPage() {
 
       {showCreateModal && (
         <CreateSlotModal
-          requisitions={db.positions.filter((p) => p.status === "Open")}
+          requisitions={db.positions.filter((p) => p.requisitionStatus === "Open")}
           onClose={() => setShowCreateModal(false)}
           onCreate={(data) => {
             // Validate minimum duration
