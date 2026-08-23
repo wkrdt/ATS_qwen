@@ -130,3 +130,13 @@ export function daysUntil(targetTs: number): number {
 export function isPast(ts: number): boolean {
   return ts < Date.now();
 }
+
+/** Format currency in IDR with thousand separators */
+export function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
