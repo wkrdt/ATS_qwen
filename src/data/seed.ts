@@ -999,8 +999,44 @@ export function buildSeed(): DB {
     { key: "MIN_DURATION_MINUTES", value: "45", updatedAt: now, updatedBy: adminUser.id },
     { key: "NO_RESPONSE_HOURS", value: "48", updatedAt: now, updatedBy: adminUser.id },
     { key: "REMINDER_LEAD_MINUTES", value: "60", updatedAt: now, updatedBy: adminUser.id },
+    { key: "ON_HOLD_EXPIRY_DAYS", value: "30", updatedAt: now, updatedBy: adminUser.id },
+    { key: "COOLDOWN_BLOCK_YEARS", value: "2", updatedAt: now, updatedBy: adminUser.id },
+    { key: "COOLDOWN_WARN_YEARS", value: "1", updatedAt: now, updatedBy: adminUser.id },
+    { key: "FILE_RETENTION_FINAL_HOURS", value: "48", updatedAt: now, updatedBy: adminUser.id },
+    { key: "FILE_RETENTION_NORESPONSE_HOURS", value: "120", updatedAt: now, updatedBy: adminUser.id },
     { key: "APP_DEFAULT_LOCALE", value: "id", updatedAt: now, updatedBy: adminUser.id },
     { key: "APP_DEFAULT_THEME", value: "system", updatedAt: now, updatedBy: adminUser.id },
+    { key: "PORTAL_BASE_URL", value: "", updatedAt: now, updatedBy: adminUser.id },
+    // WhatsApp templates per PRD §12 (Bahasa Indonesia defaults)
+    { key: "WHATSAPP_INVITE_TEMPLATE", value: "Halo [CANDIDATE NAME], kami dari [COMPANY NAME] mengundang Anda untuk interview posisi [POSITION NAME]. Silakan hubungi [RECRUITER NAME] di [RECRUITER WA NUMBER] untuk menjadwalkan.", updatedAt: now, updatedBy: adminUser.id },
+    { key: "WHATSAPP_QUESTIONNAIRE_REMINDER_TEMPLATE", value: "Halo [CANDIDATE NAME], mengingatkan kembali akan interview anda untuk [POSITION NAME] di [COMPANY NAME], mohon untuk melengkapi questionnaire wawancara anda sebelum [INTERVIEW SCHEDULE] untuk membantu kelancaran dalam wawancara dan proses perekrutan. terima kasih.", updatedAt: now, updatedBy: adminUser.id },
+    { key: "WHATSAPP_INTERVIEW_REMINDER_TEMPLATE", value: "Halo [CANDIDATE NAME], pengingat, jadwal interview anda akan dimulai [MINUTES_TO_INTERVIEW] menit lagi.", updatedAt: now, updatedBy: adminUser.id },
+    // Rejection reasons per PRD §8.4
+    { key: "REJECTION_REASONS", value: JSON.stringify([
+      { code: "REJ_MIN_REQ", en: "Did not meet minimum requirements", id: "Tidak memenuhi persyaratan minimum" },
+      { code: "REJ_SKILLS", en: "Skills / experience mismatch", id: "Ketidaksesuaian keahlian/pengalaman" },
+      { code: "REJ_SCREENING", en: "Failed screening interview", id: "Gagal interview screening" },
+      { code: "REJ_TECHNICAL", en: "Failed technical assessment", id: "Gagal asesmen teknis" },
+      { code: "REJ_FIT", en: "Cultural / soft-skills fit", id: "Kecocokan budaya / soft skills" },
+      { code: "REJ_SALARY", en: "Salary expectations too high", id: "Ekspektasi gaji terlalu tinggi" },
+      { code: "REJ_WITHDREW", en: "Candidate withdrew", id: "Kandidat mengundurkan diri" },
+      { code: "REJ_ONHOLD", en: "Position put on hold / cancelled", id: "Posisi ditunda / dibatalkan" },
+      { code: "REJ_BETTER", en: "Better candidate selected", id: "Kandidat lain lebih sesuai" },
+      { code: "REJ_OTHER", en: "Other (free text required)", id: "Lainnya (wajib isi bebas)" }
+    ]), updatedAt: now, updatedBy: adminUser.id },
+    // Feedback templates per PRD §8.5
+    { key: "FEEDBACK_TEMPLATES", value: JSON.stringify([
+      { code: "REJ_MIN_REQ", en: "Thank you for your interest. After careful review, we have decided to move forward with other candidates whose experience more closely matches the requirements.", id: "Terima kasih atas minat Anda. Setelah tinjauan seksama, kami memutuskan untuk melanjutkan dengan kandidat lain yang pengalamannya lebih sesuai dengan persyaratan." },
+      { code: "REJ_SKILLS", en: "We appreciated the conversation. Unfortunately the role requires stronger experience in the required skills.", id: "Kami menghargai percakapan tersebut. Sayangnya peran ini membutuhkan pengalaman yang lebih kuat dalam keterampilan yang diperlukan." },
+      { code: "REJ_SCREENING", en: "Thank you for taking the time to speak with us. After the screening interview, we have decided to pursue other candidates.", id: "Terima kasih telah meluangkan waktu untuk berbicara dengan kami. Setelah interview screening, kami memutuskan untuk mengejar kandidat lain." },
+      { code: "REJ_TECHNICAL", en: "Thank you for completing the assessment. Unfortunately, your results did not meet the threshold we are looking for.", id: "Terima kasih telah menyelesaikan asesmen. Sayangnya, hasil Anda tidak memenuhi ambang batas yang kami cari." },
+      { code: "REJ_FIT", en: "We enjoyed meeting you. However, we are looking for a different cultural fit for this role.", id: "Kami senang bertemu Anda. Namun, kami mencari kecocokan budaya yang berbeda untuk peran ini." },
+      { code: "REJ_SALARY", en: "Thank you for sharing your expectations. Unfortunately, they exceed the budget for this position.", id: "Terima kasih telah berbagi ekspektasi Anda. Sayangnya, mereka melebihi anggaran untuk posisi ini." },
+      { code: "REJ_WITHDREW", en: "We understand your decision to withdraw. We wish you the best in your job search.", id: "Kami memahami keputusan Anda untuk mengundurkan diri. Kami berharap yang terbaik dalam pencarian kerja Anda." },
+      { code: "REJ_ONHOLD", en: "Due to internal changes, this position has been put on hold. We will keep your information on file.", id: "Karena perubahan internal, posisi ini telah ditunda. Kami akan menyimpan informasi Anda." },
+      { code: "REJ_BETTER", en: "Thank you for your interest. We have decided to move forward with a candidate whose experience more closely aligns with our needs.", id: "Terima kasih atas minat Anda. Kami telah memutuskan untuk melanjutkan dengan kandidat yang pengalamannya lebih sesuai dengan kebutuhan kami." },
+      { code: "REJ_OTHER", en: "Thank you for your interest in our company. We will keep your information on file for future opportunities.", id: "Terima kasih atas minat Anda di perusahaan kami. Kami akan menyimpan informasi Anda untuk peluang masa depan." }
+    ]), updatedAt: now, updatedBy: adminUser.id },
   ];
 
   return {

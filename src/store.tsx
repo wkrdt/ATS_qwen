@@ -155,6 +155,10 @@ interface StoreValue {
 
   updateUser: (id: string, input: Partial<User>) => void;
 
+  // Config management (PRD §7)
+  getConfigValue: <T>(key: string, defaultValue?: T) => T;
+  updateConfigValue: (key: string, value: string, reason?: string) => void;
+
   addContract: (input: ContractInput) => string;
   updateContract: (id: string, input: ContractInput) => void;
   deleteContract: (id: string) => void;
@@ -719,6 +723,70 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (rec) pushRecord("Users", rec, input.name ?? "User");
     },
     [pushRecord]
+  );
+
+  /* ---------------- config management (PRD §7) ---------------- */
+
+  const getConfigValue = useCallback(
+    <T,>(key: string, defaultValue?: T): T => {
+      const config = dbRef.current.configs.find((c) => c.key === key);
+      if (!config) {
+        return defaultValue as T;
+      }
+      try {
+        // Try to parse JSON for complex values
+        return JSON.parse(config.value) as T;
+      } catch {
+        return config.value as unknown as T;
+      }
+    },
+    []
+  );
+
+  const updateConfigValue = useCallback(
+    (key: string, value: string, reason?: string) => {
+      const existing = dbRef.current.configs.find((c) => c.key === key);
+      const now = Date.now();
+      
+      if (!existing) {
+        // Create new config
+        const firstUser = dbRef.current.users[0];
+        const newConfig: Config = {
+          key,
+          value,
+          updatedAt: now,
+          updatedBy: firstUser?.id || "system",
+        };
+        setDb((d) => ({ ...d, configs: [...d.configs, newConfig] }));
+        pushRecord("Configs", newConfig, key);
+      } else {
+        let rec: Config | null = null;
+        setDb((d) => {
+          const configs = d.configs.map((c) => {
+            if (c.key === key) {
+              rec = { ...c, value, updatedAt: now };
+              return rec;
+            }
+            return c;
+          });
+          return { ...d, configs };
+        });
+        if (rec) pushRecord("Configs", rec, key);
+      }
+      
+      // Audit log for config changes
+      appendAuditLog({
+        entityType: "Config",
+        entityId: key,
+        field: "value",
+        oldValue: existing?.value || "",
+        newValue: value,
+        actor: "user",
+        reason: reason || "",
+        timestamp: now,
+      });
+    },
+    [pushRecord, appendAuditLog]
   );
 
   /* ---------------- contracts ---------------- */
