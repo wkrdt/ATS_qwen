@@ -1,4 +1,4 @@
-import type { DB, Contract, Candidate, Position, Company, RecruitmentPhase, PhaseCode, User, Config, InterviewSlot, Application, AuditLogEntry, SourcingResource } from "../types";
+import type { DB, Contract, Candidate, Position, Company, RecruitmentPhase, PhaseCode, User, Config, InterviewSlot, Application, AuditLogEntry, SourcingResource, Interview, InterviewEvaluation, Report } from "../types";
 import { uid } from "../lib/utils";
 import { DEFAULT_PHASE_FLOW } from "../types";
 
@@ -896,6 +896,100 @@ export function buildSeed(): DB {
     },
   ];
 
+  // Sample interviews per PRD §7 Interviews (1:1 with InterviewSlots)
+  const interviews: Interview[] = [
+    {
+      id: uid("int"),
+      slotId: interviewSlots[0].id,
+      applicationId: applications[0].id, // Andi Pratama - Drilling Engineer
+      interviewDate: now + 2 * day,
+      interviewerUserId: adminUser.id,
+      status: "SCHEDULED",
+      createdAt: now - 5 * day,
+      updatedAt: now - 5 * day,
+    },
+    {
+      id: uid("int"),
+      slotId: interviewSlots[1].id,
+      applicationId: applications[1].id, // Siti Nurhaliza - Backend Engineer
+      interviewDate: now + 3 * day,
+      interviewerUserId: adminUser.id,
+      status: "SCHEDULED",
+      createdAt: now - 4 * day,
+      updatedAt: now - 4 * day,
+    },
+    {
+      id: uid("int"),
+      slotId: interviewSlots[2].id,
+      applicationId: applications[2].id, // Budi Santoso - Mining Engineer (completed)
+      interviewDate: now - 2 * day,
+      interviewerUserId: adminUser.id,
+      status: "COMPLETED",
+      createdAt: now - 10 * day,
+      updatedAt: now - 2 * day,
+    },
+    {
+      id: uid("int"),
+      slotId: interviewSlots[3].id,
+      applicationId: applications[3].id, // Dewi Lestari - Sales Executive
+      interviewDate: now + 1 * day,
+      interviewerUserId: adminUser.id,
+      status: "SCHEDULED",
+      createdAt: now - 2 * day,
+      updatedAt: now - 2 * day,
+    },
+  ];
+
+  // Sample interview evaluations per PRD §7 InterviewEvaluations (0..1 per Interview)
+  const interviewEvaluations: InterviewEvaluation[] = [
+    {
+      id: uid("eval"),
+      interviewId: interviews[2].id, // Budi Santoso - completed interview
+      evaluatorUserId: adminUser.id,
+      communicationSkill: 4,
+      technicalSkill: 5,
+      culturalFit: 4,
+      problemSolving: 4,
+      overallRating: 4,
+      strengths: "Strong technical background in mining operations. Excellent safety awareness.",
+      concerns: "Limited experience with modern mining software tools.",
+      recommendation: "FORWARD",
+      submittedAt: now - 2 * day,
+      createdAt: now - 2 * day,
+      updatedAt: now - 2 * day,
+    },
+  ];
+
+  // Sample reports per PRD §7 Reports and §13
+  const reports: Report[] = [
+    {
+      id: uid("rpt"),
+      scope: "REQUISITION",
+      format: "PDF",
+      title: "Drilling Engineer Recruitment Report",
+      requisitionsJSON: JSON.stringify([pHallDrilling.id]),
+      snapshotJSON: JSON.stringify({ position: pHallDrilling.title, candidates: 1, status: "Active" }),
+      deliveryMethod: "DOWNLOAD",
+      createdBy: adminUser.id,
+      createdAt: t(5),
+      updatedAt: t(5),
+    },
+    {
+      id: uid("rpt"),
+      scope: "CANDIDATE",
+      format: "HTML",
+      title: "Budi Santoso Candidate Report",
+      candidatesJSON: JSON.stringify([candidates[2].id]),
+      snapshotJSON: JSON.stringify({ candidate: candidates[2].fullName, position: pIndikaMining.title, status: "Offer" }),
+      deliveryMethod: "EMAIL",
+      recipients: ["ahmad.fauzi@halliburton.com"],
+      deliveredAt: t(1),
+      createdBy: adminUser.id,
+      createdAt: t(2),
+      updatedAt: t(1),
+    },
+  ];
+
   // Default config values per PRD §7 Config
   const configs: Config[] = [
     { key: "DATASTORE_PROVIDER", value: "LOCAL_DEVICE", updatedAt: now, updatedBy: adminUser.id },
@@ -925,6 +1019,9 @@ export function buildSeed(): DB {
     users: [adminUser],
     applications,
     interviewSlots,
+    interviews,
+    interviewEvaluations,
+    reports,
     configs,
     retentionLog: [],
     portalSessionTokens: [],
