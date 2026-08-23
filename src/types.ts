@@ -348,6 +348,21 @@ export interface PortalSessionToken {
   createdAt: number;
 }
 
+// PRD §7 SourcingResource table
+export interface SourcingResource {
+  id: string;
+  companyId: string;
+  resourceName: string;
+  resourceType: string;
+  url: string;
+  accountUsername: string;
+  credentialReference: string;
+  accessStatus: "ACTIVE" | "PENDING";
+  notes?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface DB {
   companies: Company[];
   positions: Position[];
@@ -361,6 +376,7 @@ export interface DB {
   configs: Config[];
   retentionLog: RetentionLogEntry[];
   portalSessionTokens: PortalSessionToken[];
+  sourcingResources: SourcingResource[];
 }
 
 export interface Settings {
