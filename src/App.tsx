@@ -7,6 +7,7 @@ import {
   IconBriefcase,
   IconBuilding,
   IconGrid,
+  IconHelpCircle,
   IconTable,
   IconUsers,
   LogoMark,
