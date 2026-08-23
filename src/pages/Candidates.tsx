@@ -58,6 +58,8 @@ function CandidateForm({
     <form onSubmit={submit} className="space-y-4">
       <Field label="Full name" error={errors.name}>
         <TextInput
+          id="candidate-name"
+          name="name"
           autoFocus
           value={form.name}
           invalid={!!errors.name}
@@ -71,6 +73,8 @@ function CandidateForm({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Email" error={errors.email}>
           <TextInput
+            id="candidate-email"
+            name="email"
             value={form.email}
             invalid={!!errors.email}
             onChange={(e) => {
@@ -82,11 +86,19 @@ function CandidateForm({
           />
         </Field>
         <Field label="Phone" hint="optional">
-          <TextInput value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="+62 …" />
+          <TextInput
+            id="candidate-phone"
+            name="phone"
+            value={form.phone}
+            onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+            placeholder="+62 …"
+          />
         </Field>
       </div>
       <Field label="Position">
         <Select
+          id="candidate-position"
+          name="positionId"
           value={form.positionId ?? ""}
           onChange={(e) => setForm((f) => ({ ...f, positionId: e.target.value || null }))}
         >
@@ -104,14 +116,24 @@ function CandidateForm({
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Stage">
-          <Select value={form.stage} onChange={(e) => setForm((f) => ({ ...f, stage: e.target.value as Stage }))}>
+          <Select 
+            id="candidate-stage" 
+            name="stage" 
+            value={form.stage} 
+            onChange={(e) => setForm((f) => ({ ...f, stage: e.target.value as Stage }))}
+          >
             {[...ACTIVE_STAGES, "Rejected" as Stage].map((s) => (
               <option key={s}>{s}</option>
             ))}
           </Select>
         </Field>
         <Field label="Source">
-          <Select value={form.source} onChange={(e) => setForm((f) => ({ ...f, source: e.target.value }))}>
+          <Select 
+            id="candidate-source" 
+            name="source" 
+            value={form.source} 
+            onChange={(e) => setForm((f) => ({ ...f, source: e.target.value }))}
+          >
             {SOURCES.map((s) => (
               <option key={s}>{s}</option>
             ))}
@@ -119,7 +141,14 @@ function CandidateForm({
         </Field>
       </div>
       <Field label="Notes" hint="optional">
-        <TextArea rows={3} value={form.note} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} placeholder="Salary expectations, notice period, impressions…" />
+        <TextArea 
+          id="candidate-notes" 
+          name="note" 
+          rows={3} 
+          value={form.note} 
+          onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} 
+          placeholder="Salary expectations, notice period, impressions…" 
+        />
       </Field>
       {editingId && (
         <div className="flex items-center justify-between border-t border-line pt-4">
@@ -230,6 +259,8 @@ export function CandidatesPage() {
         <div className="relative min-w-[200px] flex-1 sm:max-w-[260px]">
           <IconSearch size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
           <TextInput
+            id="candidate-search"
+            name="candidateSearch"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, role, source…"
@@ -246,7 +277,14 @@ export function CandidatesPage() {
             </button>
           )}
         </div>
-        <Select value={posFilter} onChange={(e) => setPosFilter(e.target.value)} className="w-auto max-w-[240px]" aria-label="Filter by position">
+        <Select 
+          id="candidate-pos-filter" 
+          name="positionFilter" 
+          value={posFilter} 
+          onChange={(e) => setPosFilter(e.target.value)} 
+          className="w-auto max-w-[240px]" 
+          aria-label="Filter by position"
+        >
           <option value="all">All positions</option>
           {db.positions.map((p) => (
             <option key={p.id} value={p.id}>

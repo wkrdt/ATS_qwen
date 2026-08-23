@@ -183,6 +183,8 @@ function ProfileForm({ user, onSave }: ProfileFormProps) {
     <form onSubmit={submit} className="space-y-4">
       <Field label="Full Name" error={errors.name}>
         <TextInput
+          id="profile-name"
+          name="name"
           autoFocus
           value={form.name}
           invalid={!!errors.name}
@@ -196,6 +198,8 @@ function ProfileForm({ user, onSave }: ProfileFormProps) {
 
       <Field label="Email" error={errors.email}>
         <TextInput
+          id="profile-email"
+          name="email"
           value={form.email}
           invalid={!!errors.email}
           onChange={(e) => {
@@ -209,6 +213,8 @@ function ProfileForm({ user, onSave }: ProfileFormProps) {
 
       <Field label="WhatsApp Number" error={errors.phoneWA} hint="Include country code, e.g. +62...">
         <TextInput
+          id="profile-phone"
+          name="phoneWA"
           value={form.phoneWA}
           invalid={!!errors.phoneWA}
           onChange={(e) => {
@@ -222,6 +228,8 @@ function ProfileForm({ user, onSave }: ProfileFormProps) {
 
       <Field label="Title" hint="Your professional title">
         <TextInput
+          id="profile-title"
+          name="title"
           value={form.title}
           onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
           placeholder="e.g. Independent hiring consultant"

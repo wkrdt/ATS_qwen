@@ -49,22 +49,65 @@ function CompanyForm({ initial, submitLabel, onSubmit }: {
   return (
     <form onSubmit={submit} className="space-y-4" id="company-form">
       <Field label="Company name" error={errors.name}>
-        <TextInput autoFocus value={form.name} invalid={!!errors.name} onChange={set("name")} placeholder="e.g. Northwind Robotics" />
+        <TextInput 
+          id="company-name" 
+          name="name" 
+          autoFocus 
+          value={form.name} 
+          invalid={!!errors.name} 
+          onChange={set("name")} 
+          placeholder="e.g. Northwind Robotics" 
+        />
       </Field>
       <Field label="Company address" hint="optional">
-        <TextArea rows={2} value={form.address} onChange={set("address")} placeholder="Street, city, country" />
+        <TextArea 
+          id="company-address" 
+          name="address" 
+          rows={2} 
+          value={form.address} 
+          onChange={set("address")} 
+          placeholder="Street, city, country" 
+        />
       </Field>
       <Field label="Company contact person" hint="optional">
-        <TextInput value={form.contact} onChange={set("contact")} placeholder="Who do you talk to?" />
+        <TextInput 
+          id="company-contact" 
+          name="contact" 
+          value={form.contact} 
+          onChange={set("contact")} 
+          placeholder="Who do you talk to?" 
+        />
       </Field>
       <Field label="Contact email" hint="optional">
-        <TextInput value={form.contactEmail} onChange={set("contactEmail")} placeholder="email@company.com" inputMode="email" />
+        <TextInput 
+          id="company-contact-email" 
+          name="contactEmail" 
+          value={form.contactEmail} 
+          onChange={set("contactEmail")} 
+          placeholder="email@company.com" 
+          inputMode="email" 
+        />
       </Field>
       <Field label="Contact phone" hint="optional">
-        <TextInput value={form.contactPhone} onChange={set("contactPhone")} placeholder="+1 (555) 123-4567" inputMode="tel" />
+        <TextInput 
+          id="company-contact-phone" 
+          name="contactPhone" 
+          value={form.contactPhone} 
+          onChange={set("contactPhone")} 
+          placeholder="+1 (555) 123-4567" 
+          inputMode="tel" 
+        />
       </Field>
       <Field label="Company page" error={errors.website} hint="web page of the company">
-        <TextInput value={form.website} invalid={!!errors.website} onChange={set("website")} placeholder="https://…" inputMode="url" />
+        <TextInput 
+          id="company-website" 
+          name="website" 
+          value={form.website} 
+          invalid={!!errors.website} 
+          onChange={set("website")} 
+          placeholder="https://…" 
+          inputMode="url" 
+        />
       </Field>
       <button type="submit" className="hidden" aria-hidden="true" />
       <p className="rounded-lg border border-pine-200 bg-pine-50 px-3 py-2.5 text-xs leading-relaxed text-pine-700">
@@ -170,16 +213,40 @@ function SourcingResourceForm({ onSubmit }: { onSubmit: (v: SourcingResource) =>
   return (
     <form onSubmit={submit} className="space-y-4">
       <Field label="Resource name" >
-        <TextInput autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. LinkedIn Recruiter Seat" />
+        <TextInput 
+          id="resource-name" 
+          name="name" 
+          autoFocus 
+          value={name} 
+          onChange={(e) => setName(e.target.value)} 
+          placeholder="e.g. LinkedIn Recruiter Seat" 
+        />
       </Field>
       <Field label="Type" hint="e.g. Job board, Sourcing platform">
-        <TextInput value={type} onChange={(e) => setType(e.target.value)} placeholder="Job board" />
+        <TextInput 
+          id="resource-type" 
+          name="type" 
+          value={type} 
+          onChange={(e) => setType(e.target.value)} 
+          placeholder="Job board" 
+        />
       </Field>
       <Field label="URL" hint="domain only">
-        <TextInput value={url} onChange={(e) => setUrl(e.target.value)} placeholder="linkedin.com/recruiter" />
+        <TextInput 
+          id="resource-url" 
+          name="url" 
+          value={url} 
+          onChange={(e) => setUrl(e.target.value)} 
+          placeholder="linkedin.com/recruiter" 
+        />
       </Field>
       <Field label="Client">
-        <Select value={companyId} onChange={(e) => setCompanyId(e.target.value)}>
+        <Select 
+          id="resource-client" 
+          name="companyId" 
+          value={companyId} 
+          onChange={(e) => setCompanyId(e.target.value)}
+        >
           <option value="">Select a client…</option>
           {db.companies.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
@@ -187,13 +254,30 @@ function SourcingResourceForm({ onSubmit }: { onSubmit: (v: SourcingResource) =>
         </Select>
       </Field>
       <Field label="Account / login">
-        <TextInput value={account} onChange={(e) => setAccount(e.target.value)} placeholder="email@company.com" />
+        <TextInput 
+          id="resource-account" 
+          name="account" 
+          value={account} 
+          onChange={(e) => setAccount(e.target.value)} 
+          placeholder="email@company.com" 
+        />
       </Field>
       <Field label="Credential ref" hint="vault reference only">
-        <TextInput value={credentialRef} onChange={(e) => setCredentialRef(e.target.value)} placeholder="VAULT:…" />
+        <TextInput 
+          id="resource-credential" 
+          name="credentialRef" 
+          value={credentialRef} 
+          onChange={(e) => setCredentialRef(e.target.value)} 
+          placeholder="VAULT:…" 
+        />
       </Field>
       <Field label="Access status">
-        <Select value={status} onChange={(e) => setStatus(e.target.value as "ACTIVE" | "PENDING")}>
+        <Select 
+          id="resource-status" 
+          name="status" 
+          value={status} 
+          onChange={(e) => setStatus(e.target.value as "ACTIVE" | "PENDING")}
+        >
           <option value="ACTIVE">ACTIVE</option>
           <option value="PENDING">PENDING</option>
         </Select>
@@ -338,6 +422,8 @@ export function CompaniesPage() {
         <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
           <IconSearch size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
           <TextInput
+            id="company-search"
+            name="companySearch"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, contact, address…"
@@ -354,7 +440,14 @@ export function CompaniesPage() {
             </button>
           )}
         </div>
-        <Select value={sort} onChange={(e) => setSort(e.target.value as "recent" | "name")} className="w-auto" aria-label="Sort companies">
+        <Select 
+          id="company-sort" 
+          name="sort" 
+          value={sort} 
+          onChange={(e) => setSort(e.target.value as "recent" | "name")} 
+          className="w-auto" 
+          aria-label="Sort companies"
+        >
           <option value="recent">Recently updated</option>
           <option value="name">Name A–Z</option>
         </Select>
