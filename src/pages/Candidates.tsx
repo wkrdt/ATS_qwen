@@ -49,9 +49,11 @@ function CandidateForm({
     onSubmit({ ...form, name: form.name.trim(), phone: form.phone.trim(), note: form.note.trim() });
   };
 
-  const grouped = db.companies
-    .map((c) => ({ company: c, positions: db.positions.filter((p) => p.companyId === c.id) }))
-    .filter((g) => g.positions.length > 0);
+  const grouped = useMemo(() => {
+    return db.companies
+      .map((c) => ({ company: c, positions: db.positions.filter((p) => p.companyId === c.id) }))
+      .filter((g) => g.positions.length > 0);
+  }, [db.companies, db.positions]);
 
   return (
     <form onSubmit={submit} className="space-y-4">
