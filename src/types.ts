@@ -232,8 +232,66 @@ export interface InterviewSlot {
   assignedApplicationId?: string;
   gCalEventId?: string;
   gMeetLink?: string;
+  manualMeetLink?: string; // fallback when calendar fails
   createdAt: number;
   updatedAt: number;
+}
+
+// Slot booking input
+export interface SlotBookingInput {
+  slotId: string;
+  applicationId: string;
+  candidateEmail: string;
+  recruiterEmail?: string; // acting recruiter if different from slot owner
+}
+
+// Slot creation input
+export interface SlotCreateInput {
+  requisitionId: string;
+  phaseCode: PhaseCode;
+  date: number;
+  startTime: string;
+  durationMinutes: number;
+  interviewerUserId: string;
+}
+
+// Available slot query result
+export interface AvailableSlot extends InterviewSlot {
+  positionTitle: string;
+  companyName: string;
+  interviewerName: string;
+}
+
+// Booking conflict result
+export interface BookingConflict {
+  hasConflict: boolean;
+  conflictingSlotId?: string;
+  reason?: string;
+}
+
+// Reminder window computation result
+export interface ReminderWindow {
+  slotId: string;
+  applicationId: string;
+  interviewDate: number;
+  reminderDueAt: number;
+  isDue: boolean;
+  isExpired: boolean;
+}
+
+// Reschedule request disposition
+export type RescheduleDisposition = "APPROVED" | "DENIED" | "PENDING" | "RESET_TO_SCREENING";
+
+export interface RescheduleRequest {
+  id: string;
+  applicationId: string;
+  currentSlotId: string;
+  requestedSlotId?: string;
+  reason: string;
+  status: RescheduleDisposition;
+  requestedAt: number;
+  disposedAt?: number;
+  disposedBy?: string;
 }
 
 export type ActivityKind = "company" | "position" | "candidate" | "sync" | "user" | "config" | "slot" | "interview" | "file";
@@ -360,3 +418,17 @@ export const REJECTION_REASONS = [
   { code: "REJ_BETTER", en: "Better candidate selected", id: "Kandidat lain lebih sesuai" },
   { code: "REJ_OTHER", en: "Other (free text required)", id: "Lainnya (wajib isi bebas)" },
 ];
+
+// Legacy Stage type for backward compatibility (pre-PhaseCode system)
+export type Stage = "Sourced" | "Screened" | "Interview" | "Offer" | "Placed" | "Rejected";
+
+export const ACTIVE_STAGES: Stage[] = ["Sourced", "Screened", "Interview", "Offer"];
+
+export const STAGE_META: Record<Stage, { chip: string; dot: string; bar: string }> = {
+  Sourced: { chip: "bg-mist-100 text-mist-700 border-mist-200", dot: "bg-mist-500", bar: "bg-mist-400" },
+  Screened: { chip: "bg-sea-100 text-sea-700 border-sea-200", dot: "bg-sea-500", bar: "bg-sea-400" },
+  Interview: { chip: "bg-gold-100 text-gold-700 border-gold-200", dot: "bg-gold-500", bar: "bg-gold-400" },
+  Offer: { chip: "bg-pine-100 text-pine-700 border-pine-200", dot: "bg-pine-500", bar: "bg-pine-400" },
+  Placed: { chip: "bg-emerald-100 text-emerald-700 border-emerald-200", dot: "bg-emerald-500", bar: "bg-emerald-400" },
+  Rejected: { chip: "bg-clay-100 text-clay-700 border-clay-200", dot: "bg-clay-500", bar: "bg-clay-400" },
+};
