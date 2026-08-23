@@ -237,6 +237,73 @@ export interface InterviewSlot {
   updatedAt: number;
 }
 
+// PRD §7 Interviews table (1:1 with InterviewSlots)
+export interface Interview {
+  id: string; // INT-x
+  slotId: string; // unique FK to InterviewSlots
+  applicationId: string;
+  interviewDate: number;
+  interviewerUserId: string;
+  status: "SCHEDULED" | "COMPLETED" | "NO_SHOW" | "CANCELLED";
+  createdAt: number;
+  updatedAt: number;
+}
+
+// PRD §7 InterviewEvaluations table (0..1 per Interview)
+export interface InterviewEvaluation {
+  id: string; // EVAL-x
+  interviewId: string; // unique FK to Interviews
+  evaluatorUserId: string;
+  // Scorecard criteria (PRD §8.3 screening interview evaluation)
+  communicationSkill: number; // 1-5 scale
+  technicalSkill: number; // 1-5 scale
+  culturalFit: number; // 1-5 scale
+  problemSolving: number; // 1-5 scale
+  overallRating: number; // 1-5 scale
+  strengths: string; // free text
+  concerns: string; // free text
+  recommendation: "FORWARD" | "FAILED"; // verdict
+  rejectionReasonCode?: string; // required if FAILED - maps to REJECTION_REASONS
+  rejectionReasonNote?: string; // required if rejectionReasonCode === 'REJ_OTHER'
+  submittedAt: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+// PRD §8.5 Feedback Templates
+export interface FeedbackTemplate {
+  code: string; // maps to rejection reason code
+  en: string; // English template
+  id: string; // Indonesian template
+}
+
+// PRD §13 Reports table
+export type ReportScope = "REQUISITION" | "CANDIDATE" | "COMPARISON" | "COMPANY";
+export type ReportFormat = "PDF" | "HTML";
+export type ReportDeliveryMethod = "EMAIL" | "DOWNLOAD";
+
+export interface Report {
+  id: string; // RPT-x
+  scope: ReportScope;
+  format: ReportFormat;
+  title: string;
+  // Entity references (JSON arrays for bundles)
+  requisitionsJSON?: string; // for REQUISITION scope
+  candidatesJSON?: string; // for CANDIDATE/COMPARISON scope
+  companyId?: string; // for COMPANY scope
+  // Content snapshot (immutable)
+  snapshotJSON: string;
+  // Delivery
+  recipients?: string[]; // email addresses
+  deliveryMethod: ReportDeliveryMethod;
+  deliveredAt?: number;
+  deliveryLogJSON?: string; // audit trail of delivery attempts
+  // Metadata
+  createdBy: string; // USR-id
+  createdAt: number;
+  expiresAt?: number; // optional expiry
+}
+
 // Slot booking input
 export interface SlotBookingInput {
   slotId: string;
@@ -373,6 +440,9 @@ export interface DB {
   users: User[];
   applications: Application[];
   interviewSlots: InterviewSlot[];
+  interviews: Interview[];
+  interviewEvaluations: InterviewEvaluation[];
+  reports: Report[];
   configs: Config[];
   retentionLog: RetentionLogEntry[];
   portalSessionTokens: PortalSessionToken[];
@@ -433,6 +503,60 @@ export const REJECTION_REASONS = [
   { code: "REJ_ONHOLD", en: "Position put on hold / cancelled", id: "Posisi ditunda / dibatalkan" },
   { code: "REJ_BETTER", en: "Better candidate selected", id: "Kandidat lain lebih sesuai" },
   { code: "REJ_OTHER", en: "Other (free text required)", id: "Lainnya (wajib isi bebas)" },
+];
+
+// PRD §8.5 Feedback Templates - seeded defaults per rejection reason code
+export const FEEDBACK_TEMPLATES: FeedbackTemplate[] = [
+  {
+    code: "REJ_MIN_REQ",
+    en: "Thank you for your interest in [POSITION NAME] at [COMPANY NAME]. After careful review, we have decided to move forward with other candidates whose experience more closely matches the minimum requirements for this role.",
+    id: "Terima kasih atas minat Anda pada posisi [POSITION NAME] di [COMPANY NAME]. Setelah pertimbangan matang, kami memutuskan untuk melanjutkan dengan kandidat lain yang pengalamannya lebih sesuai dengan persyaratan minimum untuk posisi ini."
+  },
+  {
+    code: "REJ_SKILLS",
+    en: "We appreciated the opportunity to review your background. Unfortunately, the role requires stronger experience in key areas that are essential for success in this position.",
+    id: "Kami menghargai kesempatan untuk meninjau latar belakang Anda. Sayangnya, posisi ini memerlukan pengalaman yang lebih kuat dalam bidang-bidang kunci yang esensial untuk kesuksesan di posisi ini."
+  },
+  {
+    code: "REJ_SCREENING",
+    en: "Thank you for taking the time to speak with us. Based on our screening conversation, we have decided to pursue other candidates whose qualifications better align with the position requirements.",
+    id: "Terima kasih telah meluangkan waktu untuk berbicara dengan kami. Berdasarkan percakapan screening kami, kami memutuskan untuk mengejar kandidat lain yang kualifikasinya lebih sesuai dengan persyaratan posisi."
+  },
+  {
+    code: "REJ_TECHNICAL",
+    en: "We appreciate your effort in completing the technical assessment. After evaluation, we have decided to move forward with candidates whose technical skills more closely match the role's requirements.",
+    id: "Kami menghargai usaha Anda dalam menyelesaikan asesmen teknis. Setelah evaluasi, kami memutuskan untuk melanjutkan dengan kandidat yang keterampilan teknisnya lebih sesuai dengan persyaratan posisi."
+  },
+  {
+    code: "REJ_FIT",
+    en: "Thank you for sharing your background with us. While you have strong qualifications, we have decided to pursue candidates whose experience and working style are a closer fit for our team culture.",
+    id: "Terima kasih telah membagikan latar belakang Anda kepada kami. Meskipun Anda memiliki kualifikasi yang kuat, kami memutuskan untuk mengejar kandidat yang pengalaman dan gaya kerjanya lebih cocok dengan budaya tim kami."
+  },
+  {
+    code: "REJ_SALARY",
+    en: "We appreciate your transparency regarding compensation expectations. Unfortunately, we have decided to move forward with candidates whose salary expectations are more aligned with the budget for this role.",
+    id: "Kami menghargai transparansi Anda mengenai ekspektasi kompensasi. Sayangnya, kami memutuskan untuk melanjutkan dengan kandidat yang ekspektasi gajinya lebih sesuai dengan anggaran untuk posisi ini."
+  },
+  {
+    code: "REJ_WITHDREW",
+    en: "Thank you for informing us of your decision to withdraw from the process. We wish you the best in your job search and future endeavors.",
+    id: "Terima kasih telah menginformasikan keputusan Anda untuk mundur dari proses ini. Kami berharap yang terbaik untuk pencarian kerja dan usaha masa depan Anda."
+  },
+  {
+    code: "REJ_ONHOLD",
+    en: "Due to internal circumstances, the [POSITION NAME] position has been put on hold/cancelled. We appreciate your interest and will keep your profile on file should the position reopen.",
+    id: "Karena keadaan internal, posisi [POSITION NAME] telah ditunda/dibatalkan. Kami menghargai minat Anda dan akan menyimpan profil Anda jika posisi dibuka kembali."
+  },
+  {
+    code: "REJ_BETTER",
+    en: "Thank you for your interest in [COMPANY NAME]. After careful consideration, we have decided to move forward with another candidate whose experience more closely matches our current needs.",
+    id: "Terima kasih atas minat Anda di [COMPANY NAME]. Setelah pertimbangan matang, kami memutuskan untuk melanjutkan dengan kandidat lain yang pengalamannya lebih sesuai dengan kebutuhan kami saat ini."
+  },
+  {
+    code: "REJ_OTHER",
+    en: "Thank you for your interest in [POSITION NAME] at [COMPANY NAME]. After careful review, we have decided to pursue other opportunities at this time.",
+    id: "Terima kasih atas minat Anda pada posisi [POSITION NAME] di [COMPANY NAME]. Setelah pertimbangan matang, kami memutuskan untuk mengejar peluang lain pada saat ini."
+  }
 ];
 
 // Legacy Stage type for backward compatibility (pre-PhaseCode system)
