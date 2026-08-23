@@ -21,4 +21,19 @@ export default defineConfig({
     globals: true,
     environment: 'node',
   },
+  build: {
+    target: 'esnext',
+    minify: 'esbuild',
+    cssMinify: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom'],
+          ui: ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities', 'framer-motion'],
+          charts: ['recharts'],
+          utils: ['date-fns', 'uuid', 'canvas-confetti'],
+        },
+      },
+    },
+  },
 });
