@@ -440,11 +440,11 @@ export type Stage = "Sourced" | "Screened" | "Interview" | "Offer" | "Placed" | 
 
 export const ACTIVE_STAGES: Stage[] = ["Sourced", "Screened", "Interview", "Offer"];
 
-export const STAGE_META: Record<Stage, { chip: string; dot: string; bar: string }> = {
-  Sourced: { chip: "bg-mist-100 text-mist-700 border-mist-200", dot: "bg-mist-500", bar: "bg-mist-400" },
-  Screened: { chip: "bg-sea-100 text-sea-700 border-sea-200", dot: "bg-sea-500", bar: "bg-sea-400" },
-  Interview: { chip: "bg-gold-100 text-gold-700 border-gold-200", dot: "bg-gold-500", bar: "bg-gold-400" },
-  Offer: { chip: "bg-pine-100 text-pine-700 border-pine-200", dot: "bg-pine-500", bar: "bg-pine-400" },
-  Placed: { chip: "bg-emerald-100 text-emerald-700 border-emerald-200", dot: "bg-emerald-500", bar: "bg-emerald-400" },
-  Rejected: { chip: "bg-clay-100 text-clay-700 border-clay-200", dot: "bg-clay-500", bar: "bg-clay-400" },
+export const STAGE_META: Record<Stage, { chip: string; dot: string; bar: string; head: string }> = {
+  Sourced: { chip: "bg-mist-100 text-mist-700 border-mist-200", dot: "bg-mist-500", bar: "bg-mist-400", head: "" },
+  Screened: { chip: "bg-sea-100 text-sea-700 border-sea-200", dot: "bg-sea-500", bar: "bg-sea-400", head: "" },
+  Interview: { chip: "bg-gold-100 text-gold-700 border-gold-200", dot: "bg-gold-500", bar: "bg-gold-400", head: "" },
+  Offer: { chip: "bg-pine-100 text-pine-700 border-pine-200", dot: "bg-pine-500", bar: "bg-pine-400", head: "" },
+  Placed: { chip: "bg-emerald-100 text-emerald-700 border-emerald-200", dot: "bg-emerald-500", bar: "bg-emerald-400", head: "" },
+  Rejected: { chip: "bg-clay-100 text-clay-700 border-clay-200", dot: "bg-clay-500", bar: "bg-clay-400", head: "" },
 };
