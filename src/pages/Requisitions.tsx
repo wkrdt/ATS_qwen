@@ -138,6 +138,8 @@ export function RequisitionsPage() {
           />
         </div>
         <select
+          id="position-status-filter"
+          name="positionStatusFilter"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as PositionStatus | "ALL")}
           className="rounded-lg border border-linedark/70 bg-white px-4 py-2.5 text-sm text-pine-950 focus:border-pine-800 focus:outline-none focus:ring-1 focus:ring-pine-800"
@@ -511,9 +513,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
           <div className="px-6 py-6">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-pine-700">
-                  Position Title *
-                </label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-title">Position Title *</label>
                 <input
                   id="position-title"
                   name="positionTitle"
@@ -527,8 +527,10 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">Company *</label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-company-select">Company *</label>
                 <select
+                  id="position-company-select"
+                  name="positionCompany"
                   required
                   value={formData.companyId}
                   onChange={(e) => setFormData((prev) => ({ ...prev, companyId: e.target.value }))}
@@ -544,7 +546,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">Department</label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-department">Department</label>
                 <input
                   id="position-department"
                   name="department"
@@ -559,8 +561,10 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">Level</label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-level-select">Level</label>
                 <select
+                  id="position-level-select"
+                  name="positionLevel"
                   value={formData.level || "Mid"}
                   onChange={(e) =>
                     setFormData((prev) => ({
@@ -579,7 +583,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">Headcount</label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-headcount">Headcount</label>
                 <input
                   id="position-headcount"
                   name="headcount"
@@ -594,10 +598,10 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">
-                  Employment Type
-                </label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-employment-type">Employment Type</label>
                 <select
+                  id="position-employment-type"
+                  name="positionEmploymentType"
                   value={formData.employmentType}
                   onChange={(e) =>
                     setFormData((prev) => ({
@@ -614,7 +618,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">Min Salary</label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-min-salary">Min Salary</label>
                 <input
                   id="position-min-salary"
                   name="minSalary"
@@ -632,7 +636,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">Max Salary</label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-max-salary">Max Salary</label>
                 <input
                   id="position-max-salary"
                   name="maxSalary"
@@ -650,7 +654,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">Work Location</label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-work-location">Work Location</label>
                 <input
                   id="position-work-location"
                   name="workLocation"
@@ -665,8 +669,10 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">Work Arrangement</label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-work-arrangement">Work Arrangement</label>
                 <select
+                  id="position-work-arrangement"
+                  name="positionWorkArrangement"
                   value={formData.workArrangement || "On-site"}
                   onChange={(e) =>
                     setFormData((prev) => ({
@@ -683,8 +689,10 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">Status</label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-status-select">Status</label>
                 <select
+                  id="position-status-select"
+                  name="positionStatus"
                   value={formData.status}
                   onChange={(e) =>
                     setFormData((prev) => ({
@@ -703,9 +711,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-pine-700">
-                  Recruitment Reason
-                </label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-recruitment-reason">Recruitment Reason</label>
                 <input
                   id="position-recruitment-reason"
                   name="recruitmentReason"
@@ -720,9 +726,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">
-                  Hiring Manager Name
-                </label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-hiring-manager-name">Hiring Manager Name</label>
                 <input
                   id="position-hiring-manager-name"
                   name="hiringManagerName"
@@ -736,9 +740,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-pine-700">
-                  Hiring Manager Email
-                </label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-hiring-manager-email">Hiring Manager Email</label>
                 <input
                   id="position-hiring-manager-email"
                   name="hiringManagerEmail"
@@ -752,10 +754,10 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-pine-700">
-                  Job Description
-                </label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-job-description">Job Description</label>
                 <textarea
+                  id="position-job-description"
+                  name="jobDescription"
                   rows={4}
                   value={formData.jobDescription || ""}
                   onChange={(e) =>
@@ -767,7 +769,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-pine-700">Required Skills</label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-required-skills">Required Skills</label>
                 <div className="mt-1 flex gap-2">
                   <input
                     id="position-required-skills"
@@ -809,9 +811,7 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-pine-700">
-                  Sourcing Channels
-                </label>
+                <label className="block text-sm font-medium text-pine-700" htmlFor="position-sourcing-channels">Sourcing Channels</label>
                 <div className="mt-1 flex gap-2">
                   <input
                     id="position-sourcing-channels"
