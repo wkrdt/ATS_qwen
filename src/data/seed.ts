@@ -1,5 +1,6 @@
-import type { DB, Contract } from "../types";
+import type { DB, Contract, Candidate, Position, Company, RecruitmentPhase, PhaseCode, User, Config } from "../types";
 import { uid } from "../lib/utils";
+import { DEFAULT_PHASE_FLOW } from "../types";
 
 const DAY = 24 * 3600 * 1000;
 
@@ -13,39 +14,569 @@ export function getCompanyIconName(name: string): string {
   return cleanName.trim();
 }
 
+// Generate CID per PRD §6: ^[0-9A-F]{4}-[A-Z0-9]{4}$
+export function generateCID(dateOverride?: Date): string {
+  const date = dateOverride || new Date();
+  // Block 1: hex date serial (simplified - using date as hex)
+  const dateStr = date.toISOString().slice(0, 10).replace(/-/g, "");
+  const hexBlock = dateStr.slice(0, 4).toUpperCase();
+  
+  // Block 2: random 4 chars [A-Z0-9]
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let randomBlock = "";
+  for (let i = 0; i < 4; i++) {
+    randomBlock += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  
+  return `${hexBlock}-${randomBlock}`;
+}
+
+// Default recruitment phases per PRD §8.2
+function getDefaultPhases(): RecruitmentPhase[] {
+  return DEFAULT_PHASE_FLOW.map((code, index) => ({
+    phaseOrder: index + 1,
+    phaseCode: code,
+    enabled: true,
+    required: code === "SCREENING" || code === "SCREENING_INTERVIEW",
+  }));
+}
+
 export function buildSeed(): DB {
   const now = Date.now();
   const t = (daysAgo: number, hourShift = 0) => now - daysAgo * DAY - hourShift * 3600 * 1000;
 
-  // Indonesian companies
-  const cHalliburton = { id: uid("c"), name: "Halliburton", address: "Jakarta, Indonesia", contact: "Recruitment Team", website: "https://www.halliburton.com", createdAt: t(46), updatedAt: t(12) };
-  const cIndika = { id: uid("c"), name: "Indika Energy", address: "Jakarta, Indonesia", contact: "HR Department", website: "https://www.indika.co.id", createdAt: t(38), updatedAt: t(20) };
-  const cHalodoc = { id: uid("c"), name: "Halodoc", address: "Jakarta, Indonesia", contact: "Talent Acquisition", website: "https://www.halodoc.com", createdAt: t(29), updatedAt: t(6) };
-  const cSTS = { id: uid("c"), name: "Senayan Trikarya Sempana", address: "Jakarta, Indonesia", contact: "Sales & HR", website: "https://www.sts-auto.com", createdAt: t(17), updatedAt: t(2) };
+  // Default admin user (first recruiter)
+  const adminUser: User = {
+    id: uid("usr"),
+    email: "admin@recruiter.local",
+    role: "RECRUITER_ADMIN",
+    name: "Dana Reyes",
+    phoneWA: "+6285156942571",
+    title: "Independent hiring consultant",
+    locale: "id",
+    themePref: "system",
+    active: true,
+    createdAt: now,
+    updatedAt: now,
+  };
 
-  // 10 open positions total distributed across 4 companies
-  const pHallDrilling = { id: uid("p"), companyId: cHalliburton.id, title: "Drilling Engineer", type: "Full-time" as const, status: "Open" as const, salary: "IDR 25-35jt", openedAt: t(30), createdAt: t(30), updatedAt: t(4) };
-  const pHallHSE = { id: uid("p"), companyId: cHalliburton.id, title: "HSE Specialist", type: "Full-time" as const, status: "Open" as const, salary: "IDR 18-25jt", openedAt: t(18), createdAt: t(18), updatedAt: t(3) };
-  const pIndikaMining = { id: uid("p"), companyId: cIndika.id, title: "Mining Engineer", type: "Full-time" as const, status: "Open" as const, salary: "IDR 24-32jt", openedAt: t(28), createdAt: t(28), updatedAt: t(3) };
-  const pIndikaEnv = { id: uid("p"), companyId: cIndika.id, title: "Environmental Engineer", type: "Full-time" as const, status: "Open" as const, salary: "IDR 17-24jt", openedAt: t(16), createdAt: t(16), updatedAt: t(3) };
-  const pHaloBackend = { id: uid("p"), companyId: cHalodoc.id, title: "Software Engineer (Backend)", type: "Full-time" as const, status: "Open" as const, salary: "IDR 18-28jt", openedAt: t(26), createdAt: t(26), updatedAt: t(3) };
-  const pHaloPM = { id: uid("p"), companyId: cHalodoc.id, title: "Product Manager", type: "Full-time" as const, status: "Open" as const, salary: "IDR 25-35jt", openedAt: t(17), createdAt: t(17), updatedAt: t(2) };
-  const pHaloData = { id: uid("p"), companyId: cHalodoc.id, title: "Data Scientist", type: "Full-time" as const, status: "Open" as const, salary: "IDR 22-32jt", openedAt: t(10), createdAt: t(10), updatedAt: t(2) };
-  const pSTSSales = { id: uid("p"), companyId: cSTS.id, title: "Sales Executive (Luxury Cars)", type: "Full-time" as const, status: "Open" as const, salary: "IDR 10-20jt + Comm", openedAt: t(24), createdAt: t(24), updatedAt: t(2) };
-  const pSTSTech = { id: uid("p"), companyId: cSTS.id, title: "Automotive Technician", type: "Full-time" as const, status: "Open" as const, salary: "IDR 10-16jt", openedAt: t(14), createdAt: t(14), updatedAt: t(1) };
-  const pSTSMkt = { id: uid("p"), companyId: cSTS.id, title: "Marketing Coordinator", type: "Full-time" as const, status: "Open" as const, salary: "IDR 12-18jt", openedAt: t(8), createdAt: t(8), updatedAt: t(1) };
+  // Indonesian companies (PRD §7 Companies)
+  const cHalliburton: Company = { 
+    id: uid("c"), 
+    name: "Halliburton", 
+    address: "Jakarta, Indonesia", 
+    contact: "Recruitment Team", 
+    website: "https://www.halliburton.com",
+    picName: "Ahmad Fauzi",
+    picPosition: "HR Manager",
+    picEmail: "ahmad.fauzi@halliburton.com",
+    picPhoneWA: "+6281234567890",
+    isActive: true,
+    createdAt: t(46), 
+    updatedAt: t(12) 
+  };
+  
+  const cIndika: Company = { 
+    id: uid("c"), 
+    name: "Indika Energy", 
+    address: "Jakarta, Indonesia", 
+    contact: "HR Department", 
+    website: "https://www.indika.co.id",
+    picName: "Siti Rahma",
+    picPosition: "Talent Acquisition Lead",
+    picEmail: "siti.rahma@indika.co.id",
+    picPhoneWA: "+6281387654321",
+    isActive: true,
+    createdAt: t(38), 
+    updatedAt: t(20) 
+  };
+  
+  const cHalodoc: Company = { 
+    id: uid("c"), 
+    name: "Halodoc", 
+    address: "Jakarta, Indonesia", 
+    contact: "Talent Acquisition", 
+    website: "https://www.halodoc.com",
+    picName: "Budi Hartono",
+    picPosition: "Head of People",
+    picEmail: "budi.hartono@halodoc.com",
+    picPhoneWA: "+6281299887766",
+    isActive: true,
+    createdAt: t(29), 
+    updatedAt: t(6) 
+  };
+  
+  const cSTS: Company = { 
+    id: uid("c"), 
+    name: "Senayan Trikarya Sempana", 
+    address: "Jakarta, Indonesia", 
+    contact: "Sales & HR", 
+    website: "https://www.sts-auto.com",
+    picName: "Maya Kusuma",
+    picPosition: "Operations Director",
+    picEmail: "maya.kusuma@sts-auto.com",
+    picPhoneWA: "+6281322110099",
+    isActive: true,
+    createdAt: t(17), 
+    updatedAt: t(2) 
+  };
 
-  const candidates = [
-    { id: uid("k"), name: "Andi Pratama", email: "andi.pratama@gmail.com", phone: "+62 812 3456 7890", positionId: pHallDrilling.id, stage: "Interview" as const, source: "LinkedIn", note: "5 yrs drilling experience, currently in Riau. Available for Jakarta relocation.", createdAt: t(16), updatedAt: t(1) },
-    { id: uid("k"), name: "Siti Nurhaliza", email: "siti.nurhaliza@yahoo.com", phone: "+62 813 8765 4321", positionId: pHaloBackend.id, stage: "Screened" as const, source: "Referral", note: "Strong Go/Python background, worked at fintech startup. Open to health-tech mission.", createdAt: t(9), updatedAt: t(2) },
-    { id: uid("k"), name: "Budi Santoso", email: "budi.santoso@gmail.com", phone: "+62 811 2233 4455", positionId: pIndikaMining.id, stage: "Offer" as const, source: "Job Board", note: "Offer extended IDR 28jt — awaiting response by Friday.", createdAt: t(14), updatedAt: t(0, 5) },
-    { id: uid("k"), name: "Dewi Lestari", email: "dewi.lestari@outlook.com", phone: "+62 812 9988 7766", positionId: pSTSSales.id, stage: "Sourced" as const, source: "LinkedIn", note: "3 yrs luxury retail experience, passionate about automotive.", createdAt: t(3), updatedAt: t(3) },
-    { id: uid("k"), name: "Rahman Hakim", email: "rahman.hakim@gmail.com", phone: "+62 813 5544 3322", positionId: pHallHSE.id, stage: "Placed" as const, source: "Talent Pool", note: "Placed 9 days ago. Check-in call scheduled for week 4.", createdAt: t(26), updatedAt: t(9) },
-    { id: uid("k"), name: "Fitri Handayani", email: "fitri.handayani@yahoo.com", phone: "+62 812 7766 5544", positionId: pHaloPM.id, stage: "Interview" as const, source: "Direct", note: "Second interview with product director next Tuesday.", createdAt: t(12), updatedAt: t(2, 6) },
-    { id: uid("k"), name: "Agus Wijaya", email: "agus.wijaya@gmail.com", phone: "+62 811 3344 5566", positionId: pIndikaEnv.id, stage: "Sourced" as const, source: "LinkedIn", note: "Passive — happy in current role but curious about mining sustainability.", createdAt: t(5), updatedAt: t(5) },
-    { id: uid("k"), name: "Maya Kusuma", email: "maya.kusuma@icloud.com", phone: "+62 813 2211 0099", positionId: pSTSTech.id, stage: "Screened" as const, source: "Referral", note: "Referral from showroom supervisor. 4 yrs automotive service experience.", createdAt: t(8), updatedAt: t(4) },
-    { id: uid("k"), name: "Hendra Gunawan", email: "hendra.gunawan@gmail.com", phone: "+62 812 4455 6677", positionId: pHaloData.id, stage: "Rejected" as const, source: "Job Board", note: "Not enough ML experience. Keep warm for backend roles.", createdAt: t(19), updatedAt: t(6) },
-    { id: uid("k"), name: "Linda Permata", email: "linda.permata@yahoo.com", phone: "+62 811 6677 8899", positionId: pSTSMkt.id, stage: "Sourced" as const, source: "Referral", note: "Strong digital marketing background, experienced in automotive industry.", createdAt: t(1), updatedAt: t(1) },
+  // 10 open requisitions total distributed across 4 companies (PRD §7 Requisitions)
+  const defaultPhases = getDefaultPhases();
+  
+  const pHallDrilling: Position = { 
+    id: uid("p"), 
+    companyId: cHalliburton.id, 
+    title: "Drilling Engineer",
+    department: "Engineering",
+    level: "Senior",
+    headcount: 2,
+    filledCount: 0,
+    recruitmentReason: "Expansion of offshore operations",
+    employmentType: "Full-time",
+    workLocation: "Riau",
+    workArrangement: "On-site",
+    minSalary: 25000000,
+    maxSalary: 35000000,
+    jobDescription: "Responsible for drilling operations...",
+    requiredQualifications: "Bachelor's in Petroleum Engineering",
+    requiredExperience: "5+ years in drilling",
+    requiredSkills: ["Drilling Operations", "HSE Compliance"],
+    sourcingChannels: ["LinkedIn", "Job Board"],
+    visibleTo: "ALL",
+    ownerRecruiterId: adminUser.id,
+    requisitionStatus: "Open",
+    phases: defaultPhases,
+    salary: "IDR 25-35jt",
+    openedAt: t(30), 
+    createdAt: t(30), 
+    updatedAt: t(4),
+    isActive: true
+  };
+  
+  const pHallHSE: Position = { 
+    id: uid("p"), 
+    companyId: cHalliburton.id, 
+    title: "HSE Specialist",
+    department: "Health, Safety & Environment",
+    level: "Mid",
+    headcount: 1,
+    filledCount: 0,
+    recruitmentReason: "New safety compliance requirements",
+    employmentType: "Full-time",
+    workLocation: "Jakarta",
+    workArrangement: "Hybrid",
+    minSalary: 18000000,
+    maxSalary: 25000000,
+    jobDescription: "Ensure HSE compliance...",
+    requiredQualifications: "Bachelor's in Environmental Science or related",
+    requiredExperience: "3+ years in HSE",
+    requiredSkills: ["HSE Management", "Risk Assessment"],
+    sourcingChannels: ["LinkedIn"],
+    visibleTo: "ALL",
+    ownerRecruiterId: adminUser.id,
+    requisitionStatus: "Open",
+    phases: defaultPhases,
+    salary: "IDR 18-25jt",
+    openedAt: t(18), 
+    createdAt: t(18), 
+    updatedAt: t(3),
+    isActive: true
+  };
+  
+  const pIndikaMining: Position = { 
+    id: uid("p"), 
+    companyId: cIndika.id, 
+    title: "Mining Engineer",
+    department: "Mining Operations",
+    level: "Senior",
+    headcount: 1,
+    filledCount: 0,
+    recruitmentReason: "Replacement for transferred employee",
+    employmentType: "Full-time",
+    workLocation: "Kalimantan",
+    workArrangement: "On-site",
+    minSalary: 24000000,
+    maxSalary: 32000000,
+    jobDescription: "Oversee mining extraction operations...",
+    requiredQualifications: "Bachelor's in Mining Engineering",
+    requiredExperience: "5+ years in mining",
+    requiredSkills: ["Mine Planning", "Operations Management"],
+    sourcingChannels: ["Job Board", "Referral"],
+    visibleTo: "ALL",
+    ownerRecruiterId: adminUser.id,
+    requisitionStatus: "Open",
+    phases: defaultPhases,
+    salary: "IDR 24-32jt",
+    openedAt: t(28), 
+    createdAt: t(28), 
+    updatedAt: t(3),
+    isActive: true
+  };
+  
+  const pIndikaEnv: Position = { 
+    id: uid("p"), 
+    companyId: cIndika.id, 
+    title: "Environmental Engineer",
+    department: "Environmental",
+    level: "Mid",
+    headcount: 1,
+    filledCount: 0,
+    recruitmentReason: "New environmental compliance mandate",
+    employmentType: "Full-time",
+    workLocation: "Jakarta",
+    workArrangement: "Hybrid",
+    minSalary: 17000000,
+    maxSalary: 24000000,
+    jobDescription: "Monitor environmental impact...",
+    requiredQualifications: "Bachelor's in Environmental Engineering",
+    requiredExperience: "3+ years",
+    requiredSkills: ["Environmental Monitoring", "Compliance"],
+    sourcingChannels: ["LinkedIn"],
+    visibleTo: "ALL",
+    ownerRecruiterId: adminUser.id,
+    requisitionStatus: "Open",
+    phases: defaultPhases,
+    salary: "IDR 17-24jt",
+    openedAt: t(16), 
+    createdAt: t(16), 
+    updatedAt: t(3),
+    isActive: true
+  };
+  
+  const pHaloBackend: Position = { 
+    id: uid("p"), 
+    companyId: cHalodoc.id, 
+    title: "Software Engineer (Backend)",
+    department: "Engineering",
+    level: "Mid",
+    headcount: 2,
+    filledCount: 0,
+    recruitmentReason: "Team expansion",
+    employmentType: "Full-time",
+    workLocation: "Jakarta",
+    workArrangement: "Hybrid",
+    minSalary: 18000000,
+    maxSalary: 28000000,
+    jobDescription: "Build scalable backend services...",
+    requiredQualifications: "Bachelor's in Computer Science",
+    requiredExperience: "3+ years backend development",
+    requiredSkills: ["Go", "Python", "PostgreSQL", "Microservices"],
+    sourcingChannels: ["LinkedIn", "Referral"],
+    visibleTo: "ALL",
+    ownerRecruiterId: adminUser.id,
+    requisitionStatus: "Open",
+    phases: defaultPhases,
+    salary: "IDR 18-28jt",
+    openedAt: t(26), 
+    createdAt: t(26), 
+    updatedAt: t(3),
+    isActive: true
+  };
+  
+  const pHaloPM: Position = { 
+    id: uid("p"), 
+    companyId: cHalodoc.id, 
+    title: "Product Manager",
+    department: "Product",
+    level: "Senior",
+    headcount: 1,
+    filledCount: 0,
+    recruitmentReason: "New product line",
+    employmentType: "Full-time",
+    workLocation: "Jakarta",
+    workArrangement: "Hybrid",
+    minSalary: 25000000,
+    maxSalary: 35000000,
+    jobDescription: "Lead product strategy...",
+    requiredQualifications: "Bachelor's degree, MBA preferred",
+    requiredExperience: "5+ years product management",
+    requiredSkills: ["Product Strategy", "Agile", "Data Analysis"],
+    sourcingChannels: ["Direct", "Referral"],
+    visibleTo: "ALL",
+    ownerRecruiterId: adminUser.id,
+    requisitionStatus: "Open",
+    phases: defaultPhases,
+    salary: "IDR 25-35jt",
+    openedAt: t(17), 
+    createdAt: t(17), 
+    updatedAt: t(2),
+    isActive: true
+  };
+  
+  const pHaloData: Position = { 
+    id: uid("p"), 
+    companyId: cHalodoc.id, 
+    title: "Data Scientist",
+    department: "Data",
+    level: "Mid",
+    headcount: 1,
+    filledCount: 0,
+    recruitmentReason: "ML initiative",
+    employmentType: "Full-time",
+    workLocation: "Jakarta",
+    workArrangement: "Hybrid",
+    minSalary: 22000000,
+    maxSalary: 32000000,
+    jobDescription: "Develop ML models for healthcare...",
+    requiredQualifications: "Master's in Data Science or related",
+    requiredExperience: "3+ years ML/AI",
+    requiredSkills: ["Python", "TensorFlow", "Statistics"],
+    sourcingChannels: ["Job Board"],
+    visibleTo: "ALL",
+    ownerRecruiterId: adminUser.id,
+    requisitionStatus: "Open",
+    phases: defaultPhases,
+    salary: "IDR 22-32jt",
+    openedAt: t(10), 
+    createdAt: t(10), 
+    updatedAt: t(2),
+    isActive: true
+  };
+  
+  const pSTSSales: Position = { 
+    id: uid("p"), 
+    companyId: cSTS.id, 
+    title: "Sales Executive (Luxury Cars)",
+    department: "Sales",
+    level: "Junior",
+    headcount: 2,
+    filledCount: 0,
+    recruitmentReason: "Showroom expansion",
+    employmentType: "Full-time",
+    workLocation: "Jakarta",
+    workArrangement: "On-site",
+    minSalary: 10000000,
+    maxSalary: 20000000,
+    jobDescription: "Sell luxury vehicles...",
+    requiredQualifications: "High school diploma minimum",
+    requiredExperience: "2+ years sales",
+    requiredSkills: ["Sales", "Customer Service", "Communication"],
+    sourcingChannels: ["LinkedIn", "Direct"],
+    visibleTo: "ALL",
+    ownerRecruiterId: adminUser.id,
+    requisitionStatus: "Open",
+    phases: defaultPhases,
+    salary: "IDR 10-20jt + Comm",
+    openedAt: t(24), 
+    createdAt: t(24), 
+    updatedAt: t(2),
+    isActive: true
+  };
+  
+  const pSTSTech: Position = { 
+    id: uid("p"), 
+    companyId: cSTS.id, 
+    title: "Automotive Technician",
+    department: "Service",
+    level: "Mid",
+    headcount: 3,
+    filledCount: 0,
+    recruitmentReason: "Service center capacity increase",
+    employmentType: "Full-time",
+    workLocation: "Jakarta",
+    workArrangement: "On-site",
+    minSalary: 10000000,
+    maxSalary: 16000000,
+    jobDescription: "Perform vehicle maintenance and repairs...",
+    requiredQualifications: "Vocational training in automotive",
+    requiredExperience: "3+ years automotive service",
+    requiredSkills: ["Vehicle Repair", "Diagnostics"],
+    sourcingChannels: ["Referral"],
+    visibleTo: "ALL",
+    ownerRecruiterId: adminUser.id,
+    requisitionStatus: "Open",
+    phases: defaultPhases,
+    salary: "IDR 10-16jt",
+    openedAt: t(14), 
+    createdAt: t(14), 
+    updatedAt: t(1),
+    isActive: true
+  };
+  
+  const pSTSMkt: Position = { 
+    id: uid("p"), 
+    companyId: cSTS.id, 
+    title: "Marketing Coordinator",
+    department: "Marketing",
+    level: "Junior",
+    headcount: 1,
+    filledCount: 0,
+    recruitmentReason: "Digital marketing push",
+    employmentType: "Full-time",
+    workLocation: "Jakarta",
+    workArrangement: "Hybrid",
+    minSalary: 12000000,
+    maxSalary: 18000000,
+    jobDescription: "Coordinate marketing campaigns...",
+    requiredQualifications: "Bachelor's in Marketing",
+    requiredExperience: "2+ years marketing",
+    requiredSkills: ["Digital Marketing", "Social Media", "Content Creation"],
+    sourcingChannels: ["Referral"],
+    visibleTo: "ALL",
+    ownerRecruiterId: adminUser.id,
+    requisitionStatus: "Open",
+    phases: defaultPhases,
+    salary: "IDR 12-18jt",
+    openedAt: t(8), 
+    createdAt: t(8), 
+    updatedAt: t(1),
+    isActive: true
+  };
+
+  // 10 candidates spread across pipelines (PRD §7 Candidates with CID)
+  const candidates: Candidate[] = [
+    { 
+      id: generateCID(new Date(t(16))), 
+      fullName: "Andi Pratama", 
+      email: "andi.pratama@gmail.com", 
+      phone: "+6281234567890", 
+      positionId: pHallDrilling.id, 
+      status: "ACTIVE",
+      currentPhaseCode: "SCREENING_INTERVIEW",
+      createdBy: adminUser.id,
+      stage: "Interview",
+      source: "LinkedIn",
+      note: "5 yrs drilling experience, currently in Riau. Available for Jakarta relocation.",
+      createdAt: t(16), 
+      updatedAt: t(1) 
+    },
+    { 
+      id: generateCID(new Date(t(9))), 
+      fullName: "Siti Nurhaliza", 
+      email: "siti.nurhaliza@yahoo.com", 
+      phone: "+6281387654321", 
+      positionId: pHaloBackend.id, 
+      status: "ACTIVE",
+      currentPhaseCode: "SCREENING",
+      createdBy: adminUser.id,
+      stage: "Screened",
+      source: "Referral",
+      note: "Strong Go/Python background, worked at fintech startup. Open to health-tech mission.",
+      createdAt: t(9), 
+      updatedAt: t(2) 
+    },
+    { 
+      id: generateCID(new Date(t(14))), 
+      fullName: "Budi Santoso", 
+      email: "budi.santoso@gmail.com", 
+      phone: "+6281122334455", 
+      positionId: pIndikaMining.id, 
+      status: "RESERVED",
+      currentPhaseCode: "OFFER",
+      createdBy: adminUser.id,
+      stage: "Offer",
+      source: "Job Board",
+      note: "Offer extended IDR 28jt — awaiting response by Friday.",
+      createdAt: t(14), 
+      updatedAt: t(0, 5) 
+    },
+    { 
+      id: generateCID(new Date(t(3))), 
+      fullName: "Dewi Lestari", 
+      email: "dewi.lestari@outlook.com", 
+      phone: "+6281299887766", 
+      positionId: pSTSSales.id, 
+      status: "ACTIVE",
+      currentPhaseCode: "SCREENING",
+      createdBy: adminUser.id,
+      stage: "Sourced",
+      source: "LinkedIn",
+      note: "3 yrs luxury retail experience, passionate about automotive.",
+      createdAt: t(3), 
+      updatedAt: t(3) 
+    },
+    { 
+      id: generateCID(new Date(t(26))), 
+      fullName: "Rahman Hakim", 
+      email: "rahman.hakim@gmail.com", 
+      phone: "+6281355443322", 
+      positionId: pHallHSE.id, 
+      status: "HIRED",
+      currentPhaseCode: "PLACED",
+      createdBy: adminUser.id,
+      stage: "Placed",
+      source: "Talent Pool",
+      note: "Placed 9 days ago. Check-in call scheduled for week 4.",
+      createdAt: t(26), 
+      updatedAt: t(9) 
+    },
+    { 
+      id: generateCID(new Date(t(12))), 
+      fullName: "Fitri Handayani", 
+      email: "fitri.handayani@yahoo.com", 
+      phone: "+6281277665544", 
+      positionId: pHaloPM.id, 
+      status: "ACTIVE",
+      currentPhaseCode: "USER_INTERVIEW",
+      createdBy: adminUser.id,
+      stage: "Interview",
+      source: "Direct",
+      note: "Second interview with product director next Tuesday.",
+      createdAt: t(12), 
+      updatedAt: t(2, 6) 
+    },
+    { 
+      id: generateCID(new Date(t(5))), 
+      fullName: "Agus Wijaya", 
+      email: "agus.wijaya@gmail.com", 
+      phone: "+6281133445566", 
+      positionId: pIndikaEnv.id, 
+      status: "ACTIVE",
+      currentPhaseCode: "SCREENING",
+      createdBy: adminUser.id,
+      stage: "Sourced",
+      source: "LinkedIn",
+      note: "Passive — happy in current role but curious about mining sustainability.",
+      createdAt: t(5), 
+      updatedAt: t(5) 
+    },
+    { 
+      id: generateCID(new Date(t(8))), 
+      fullName: "Maya Kusuma", 
+      email: "maya.kusuma@icloud.com", 
+      phone: "+6281322110099", 
+      positionId: pSTSTech.id, 
+      status: "ACTIVE",
+      currentPhaseCode: "SCREENING",
+      createdBy: adminUser.id,
+      stage: "Screened",
+      source: "Referral",
+      note: "Referral from showroom supervisor. 4 yrs automotive service experience.",
+      createdAt: t(8), 
+      updatedAt: t(4) 
+    },
+    { 
+      id: generateCID(new Date(t(19))), 
+      fullName: "Hendra Gunawan", 
+      email: "hendra.gunawan@gmail.com", 
+      phone: "+6281244556677", 
+      positionId: pHaloData.id, 
+      status: "FAILED",
+      currentPhaseCode: "SCREENING",
+      rejectionReason: { code: "REJ_SKILLS", note: "Not enough ML experience" },
+      createdBy: adminUser.id,
+      stage: "Rejected",
+      source: "Job Board",
+      note: "Not enough ML experience. Keep warm for backend roles.",
+      createdAt: t(19), 
+      updatedAt: t(6) 
+    },
+    { 
+      id: generateCID(new Date(t(1))), 
+      fullName: "Linda Permata", 
+      email: "linda.permata@yahoo.com", 
+      phone: "+6281166778899", 
+      positionId: pSTSMkt.id, 
+      status: "ACTIVE",
+      currentPhaseCode: "SCREENING",
+      createdBy: adminUser.id,
+      stage: "Sourced",
+      source: "Referral",
+      note: "Strong digital marketing background, experienced in automotive industry.",
+      createdAt: t(1), 
+      updatedAt: t(1) 
+    },
   ];
 
   const activity = [
@@ -94,6 +625,19 @@ export function buildSeed(): DB {
     },
   ];
 
+  // Default config values per PRD §7 Config
+  const configs: Config[] = [
+    { key: "DATASTORE_PROVIDER", value: "LOCAL_DEVICE", updatedAt: now, updatedBy: adminUser.id },
+    { key: "STORAGE_PROVIDER", value: "LOCAL_DEVICE", updatedAt: now, updatedBy: adminUser.id },
+    { key: "CALENDAR_PROVIDER", value: "LOCAL_SIMULATION", updatedAt: now, updatedBy: adminUser.id },
+    { key: "SLOT_MIN_LEAD_DAYS", value: "2", updatedAt: now, updatedBy: adminUser.id },
+    { key: "MIN_DURATION_MINUTES", value: "45", updatedAt: now, updatedBy: adminUser.id },
+    { key: "NO_RESPONSE_HOURS", value: "48", updatedAt: now, updatedBy: adminUser.id },
+    { key: "REMINDER_LEAD_MINUTES", value: "60", updatedAt: now, updatedBy: adminUser.id },
+    { key: "APP_DEFAULT_LOCALE", value: "id", updatedAt: now, updatedBy: adminUser.id },
+    { key: "APP_DEFAULT_THEME", value: "system", updatedAt: now, updatedBy: adminUser.id },
+  ];
+
   return {
     companies: [cHalliburton, cIndika, cHalodoc, cSTS],
     positions: [
@@ -107,7 +651,27 @@ export function buildSeed(): DB {
     activity,
     sourcingResources: [],
     auditLog: [],
+    users: [adminUser],
+    applications: [],
+    interviewSlots: [],
+    configs,
+    retentionLog: [],
+    portalSessionTokens: [],
   };
 }
 
-export const EMPTY_DB: DB = { companies: [], positions: [], candidates: [], contracts: [], activity: [], sourcingResources: [], auditLog: [] };
+export const EMPTY_DB: DB = { 
+  companies: [], 
+  positions: [], 
+  candidates: [], 
+  contracts: [], 
+  activity: [], 
+  sourcingResources: [], 
+  auditLog: [],
+  users: [],
+  applications: [],
+  interviewSlots: [],
+  configs: [],
+  retentionLog: [],
+  portalSessionTokens: [],
+};
