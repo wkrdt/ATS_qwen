@@ -44,6 +44,10 @@ export interface RemoteDB {
   Positions: Record<string, unknown>[];
   Candidates: Record<string, unknown>[];
   Contracts: Record<string, unknown>[];
+  Applications: Record<string, unknown>[];
+  InterviewSlots: Record<string, unknown>[];
+  Interviews: Record<string, unknown>[];
+  InterviewEvaluations: Record<string, unknown>[];
 }
 
 function num(v: unknown): number {
@@ -104,18 +108,102 @@ export async function getAll(url: string): Promise<DB> {
       createdAt: num(r.createdAt),
       updatedAt: num(r.updatedAt),
     })),
+    applications: (d.Applications ?? []).map((r) => ({
+      id: str(r.id),
+      candidateId: str(r.candidateId),
+      requisitionId: str(r.requisitionId),
+      candidateStatus: (str(r.candidateStatus) || "ACTIVE") as DB["applications"][number]["candidateStatus"],
+      currentPhaseCode: (str(r.currentPhaseCode) || "SCREENING") as DB["applications"][number]["currentPhaseCode"],
+      sourcingChannel: str(r.sourcingChannel),
+      applicationDate: num(r.applicationDate),
+      invitationSentAt: num(r.invitationSentAt),
+      lastInteractionAttemptAt: num(r.lastInteractionAttemptAt),
+      noResponseAt: num(r.noResponseAt),
+      selectedSlotId: str(r.selectedSlotId) || null,
+      interviewStatus: (str(r.interviewStatus) || "SCHEDULED") as DB["applications"][number]["interviewStatus"],
+      rescheduleRequestJSON: str(r.rescheduleRequestJSON),
+      withdrawalRequestJSON: str(r.withdrawalRequestJSON),
+      questionnaireStatus: (str(r.questionnaireStatus) || "PENDING") as DB["applications"][number]["questionnaireStatus"],
+      submittedVersionJSON: str(r.submittedVersionJSON),
+      rejectionReason: r.rejectionReason ? JSON.parse(str(r.rejectionReason)) : undefined,
+      resetCount: num(r.resetCount),
+      createdAt: num(r.createdAt),
+      updatedAt: num(r.updatedAt),
+      isActive: Boolean(r.isActive),
+    })),
+    interviewSlots: (d.InterviewSlots ?? []).map((r) => ({
+      id: str(r.id),
+      requisitionId: str(r.requisitionId),
+      phaseCode: (str(r.phaseCode) || "SCREENING_INTERVIEW") as DB["interviewSlots"][number]["phaseCode"],
+      date: num(r.date),
+      startTime: str(r.startTime),
+      durationMinutes: num(r.durationMinutes),
+      interviewerUserId: str(r.interviewerUserId),
+      createdByRecruiterId: str(r.createdByRecruiterId),
+      assignmentStatus: (str(r.assignmentStatus) || "OPEN") as DB["interviewSlots"][number]["assignmentStatus"],
+      assignedApplicationId: str(r.assignedApplicationId) || null,
+      gCalEventId: str(r.gCalEventId),
+      gMeetLink: str(r.gMeetLink),
+      manualMeetLink: str(r.manualMeetLink),
+      createdAt: num(r.createdAt),
+      updatedAt: num(r.updatedAt),
+    })),
+    interviews: (d.Interviews ?? []).map((r) => ({
+      id: str(r.id),
+      slotId: str(r.slotId),
+      applicationId: str(r.applicationId),
+      interviewDate: num(r.interviewDate),
+      interviewerUserId: str(r.interviewerUserId),
+      status: (str(r.status) || "SCHEDULED") as DB["interviews"][number]["status"],
+      createdAt: num(r.createdAt),
+      updatedAt: num(r.updatedAt),
+    })),
+    interviewEvaluations: (d.InterviewEvaluations ?? []).map((r) => ({
+      id: str(r.id),
+      interviewId: str(r.interviewId),
+      evaluatorUserId: str(r.evaluatorUserId),
+      communicationSkill: num(r.communicationSkill),
+      technicalSkill: num(r.technicalSkill),
+      culturalFit: num(r.culturalFit),
+      problemSolving: num(r.problemSolving),
+      overallRating: num(r.overallRating),
+      strengths: str(r.strengths),
+      concerns: str(r.concerns),
+      recommendation: (str(r.recommendation) || "FORWARD") as DB["interviewEvaluations"][number]["recommendation"],
+      rejectionReasonCode: str(r.rejectionReasonCode),
+      rejectionReasonNote: str(r.rejectionReasonNote),
+      submittedAt: num(r.submittedAt),
+      createdAt: num(r.createdAt),
+      updatedAt: num(r.updatedAt),
+    })),
     activity: [],
+    auditLog: [],
+    users: [],
+    reports: [],
+    configs: [],
+    retentionLog: [],
+    portalSessionTokens: [],
+    sourcingResources: [],
   };
 }
 
 export function replaceAll(url: string, db: DB): Promise<Record<string, unknown>> {
   return gsPost(url, {
     action: "replaceAll",
-    data: { Companies: db.companies, Positions: db.positions, Candidates: db.candidates, Contracts: db.contracts },
+    data: { 
+      Companies: db.companies, 
+      Positions: db.positions, 
+      Candidates: db.candidates, 
+      Contracts: db.contracts,
+      Applications: db.applications,
+      InterviewSlots: db.interviewSlots,
+      Interviews: db.interviews,
+      InterviewEvaluations: db.interviewEvaluations,
+    },
   });
 }
 
-export type SheetName = "Companies" | "Positions" | "Candidates" | "Contracts" | "SourcingResources" | "AuditLog";
+export type SheetName = "Companies" | "Positions" | "Candidates" | "Contracts" | "Applications" | "InterviewSlots" | "Interviews" | "InterviewEvaluations" | "SourcingResources" | "AuditLog";
 
 export function upsert(url: string, sheet: SheetName, record: unknown): Promise<Record<string, unknown>> {
   return gsPost(url, { action: "upsert", sheet, record });
