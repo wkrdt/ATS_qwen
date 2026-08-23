@@ -9,6 +9,7 @@ import { i18n } from "./lib/i18n";
 import {
   IconBriefcase,
   IconBuilding,
+  IconCalendar,
   IconGrid,
   IconHelpCircle,
   IconTable,
@@ -22,6 +23,7 @@ import { CandidatesPage } from "./pages/Candidates";
 import { SetupPage } from "./pages/Setup";
 import { SettingsPage } from "./pages/Settings";
 import { HelpPage } from "./pages/Help";
+import { InterviewsPage } from "./pages/Interviews";
 
 const LS_PAGE = "talentledger.page.v1";
 const LS_AUTH = "talentledger.authenticated";
@@ -70,7 +72,7 @@ function Shell() {
   const { db, syncState, settings } = useStore();
   const [page, setPage] = useState<Page>(() => {
     const saved = localStorage.getItem(LS_PAGE) as Page | null;
-    return saved && ["dashboard", "companies", "requisitions", "candidates", "setup"].includes(saved)
+    return saved && ["dashboard", "companies", "requisitions", "candidates", "interviews", "setup"].includes(saved)
       ? saved
       : "dashboard";
   });
@@ -122,6 +124,7 @@ function Shell() {
     { id: "companies", label: "Companies", icon: <IconBuilding size={17} />, count: db.companies.length },
     { id: "requisitions", label: "Requisitions", icon: <IconBriefcase size={17} />, count: db.positions.length },
     { id: "candidates", label: "Candidates", icon: <IconUsers size={17} />, count: db.candidates.length },
+    { id: "interviews", label: "Interviews", icon: <IconCalendar size={17} /> },
     { id: "settings", label: "Settings", icon: <IconTable size={17} /> },
     { id: "help", label: "Help", icon: <IconHelpCircle size={17} /> },
   ];
@@ -223,6 +226,7 @@ function Shell() {
               {page === "companies" && <CompaniesPage />}
               {page === "requisitions" && <RequisitionsPage />}
               {page === "candidates" && <CandidatesPage />}
+              {page === "interviews" && <InterviewsPage />}
               {page === "setup" && <SetupPage />}
             </div>
           </div>
