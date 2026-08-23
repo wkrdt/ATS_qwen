@@ -1,3 +1,12 @@
-```ts
+```
+# Dependencies
+node_modules/
 
+# Build artifacts
+node_modules/.vite/
+
+# Environment
+.env
+.env.local
+*.env.*
 ```
