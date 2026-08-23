@@ -459,7 +459,7 @@ export interface Settings {
 export type Page = 
   | "dashboard" 
   | "companies" 
-  | "positions" 
+  | "requisitions" 
   | "candidates" 
   | "interviews" 
   | "reports" 
