@@ -1,1 +1,18 @@
-(src/data/seed.ts, src/store.tsx)
+```
+# Build artifacts
+dist/
+build/
+*.js
+*.css
+
+# Dependencies
+node_modules/
+
+# Vite/Vitest cache
+.vite/
+
+# Environment
+.env
+.env.local
+*.env.*
+```
