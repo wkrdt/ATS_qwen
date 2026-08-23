@@ -3,6 +3,9 @@ import type { Page } from "./types";
 import { StoreProvider, useStore } from "./store";
 import { timeAgo } from "./lib/utils";
 import { ConfirmDialog, ToastStack } from "./components/ui";
+import { DisclaimerModalWrapper } from "./components/DisclaimerModal";
+import { themeEngine } from "./lib/theme";
+import { i18n } from "./lib/i18n";
 import {
   IconBriefcase,
   IconBuilding,
@@ -21,6 +24,7 @@ import { SettingsPage } from "./pages/Settings";
 import { HelpPage } from "./pages/Help";
 
 const LS_PAGE = "talentledger.page.v1";
+const LS_AUTH = "talentledger.authenticated";
 
 interface NavDef {
   id: Page;
@@ -70,9 +74,48 @@ function Shell() {
       ? saved
       : "dashboard";
   });
+  const [authenticated, setAuthenticated] = useState<boolean>(() => {
+    return localStorage.getItem(LS_AUTH) === "true";
+  });
+
   useEffect(() => {
     localStorage.setItem(LS_PAGE, page);
   }, [page]);
+
+  useEffect(() => {
+    // Initialize theme and i18n engines on app mount
+    themeEngine.init();
+    i18n.loadPersistedLocale();
+  }, []);
+
+  if (!authenticated) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-pine-950 px-4">
+        <div className="w-full max-w-md animate-rise">
+          <div className="mb-8 flex justify-center">
+            <LogoMark size={64} />
+          </div>
+          <div className="rounded-xl border border-pine-800 bg-pine-900/50 p-8 shadow-2xl">
+            <h1 className="text-center font-display text-2xl font-bold text-paper">TAPAK</h1>
+            <p className="mt-2 text-center font-mono text-xs tracking-widest text-pine-400 uppercase">
+              Recruitment Tracker
+            </p>
+            <div className="mt-8 space-y-4">
+              <button
+                onClick={() => {
+                  localStorage.setItem(LS_AUTH, "true");
+                  setAuthenticated(true);
+                }}
+                className="w-full rounded-lg bg-gold-500 px-4 py-3 font-semibold text-pine-950 transition-all hover:bg-gold-400 active:scale-[0.98]"
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const nav: NavDef[] = [
     { id: "dashboard", label: "Dashboard", icon: <IconGrid size={17} /> },
@@ -188,6 +231,7 @@ function Shell() {
 
       <ToastStack />
       <ConfirmDialog />
+      <DisclaimerModalWrapper />
     </div>
   );
 }
