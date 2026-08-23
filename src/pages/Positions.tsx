@@ -11,6 +11,7 @@ import {
   IconCalendar,
   IconCheck,
   IconChevronDown,
+  IconChevronRight,
   IconClock,
   IconDollarSign,
   IconMapPin,

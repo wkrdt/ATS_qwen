@@ -127,6 +127,8 @@ export const IconSync = make(
 
 export const IconChevronDown = make(<path d="m6 9 6 6 6-6" />);
 
+export const IconChevronRight = make(<path d="m9 18 6-6-6-6" />);
+
 export const IconGrip = make(
   <>
     <circle cx="9" cy="6" r="0.8" />
