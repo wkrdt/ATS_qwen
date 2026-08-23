@@ -1028,7 +1028,25 @@ export function buildSeed(): DB {
   };
 }
 
-export const EMPTY_DB: DB = { 
+export const EMPTY_DB: DB = {
+  companies: [],
+  positions: [],
+  candidates: [],
+  contracts: [],
+  activity: [],
+  sourcingResources: [],
+  auditLog: [],
+  users: [],
+  applications: [],
+  interviewSlots: [],
+  interviews: [],
+  interviewEvaluations: [],
+  reports: [],
+  configs: [],
+  retentionLog: [],
+  portalSessionTokens: [],
+};
+// REMOVED_OLD_EMPTY_DB 
   companies: [], 
   positions: [], 
   candidates: [], 
