@@ -1,15 +1,8 @@
 ```
-# Dependencies
-node_modules/
-
 # Build artifacts
 dist/
-build/
-*.css
+node_modules/
 
 # Cache and temporary files
 .vite/
-
-# Logs
-*.log
 ```
