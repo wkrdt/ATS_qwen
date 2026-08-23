@@ -86,6 +86,8 @@ function CandidateForm({
         </Field>
         <Field label="CV File" hint="optional">
           <input
+            id="candidate-cv"
+            name="cvFile"
             type="file"
             accept=".pdf,.doc,.docx"
             onChange={(e) => {
