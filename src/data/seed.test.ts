@@ -37,8 +37,8 @@ describe('seed', () => {
         expect(position).toHaveProperty('id');
         expect(position).toHaveProperty('companyId');
         expect(position).toHaveProperty('title');
-        expect(position).toHaveProperty('type');
-        expect(position).toHaveProperty('status');
+        expect(position).toHaveProperty('employmentType');
+        expect(position).toHaveProperty('requisitionStatus');
         expect(position).toHaveProperty('salary');
         expect(position).toHaveProperty('createdAt');
         expect(position).toHaveProperty('updatedAt');
@@ -49,7 +49,7 @@ describe('seed', () => {
       expect(db.candidates.length).toBeGreaterThan(0);
       db.candidates.forEach(candidate => {
         expect(candidate).toHaveProperty('id');
-        expect(candidate).toHaveProperty('name');
+        expect(candidate).toHaveProperty('fullName');
         expect(candidate).toHaveProperty('email');
         expect(candidate).toHaveProperty('phone');
         expect(candidate).toHaveProperty('positionId');
@@ -101,14 +101,14 @@ describe('seed', () => {
     it('ensures position types are valid', () => {
       const validTypes = ['Full-time', 'Part-time', 'Contract'];
       db.positions.forEach(position => {
-        expect(validTypes).toContain(position.type);
+        expect(validTypes).toContain(position.employmentType);
       });
     });
 
     it('ensures position statuses are valid', () => {
       const validStatuses = ['Open', 'On Hold', 'Filled', 'Cancelled'];
       db.positions.forEach(position => {
-        expect(validStatuses).toContain(position.status);
+        expect(validStatuses).toContain(position.requisitionStatus);
       });
     });
 
