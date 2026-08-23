@@ -1,88 +1,46 @@
-```
+```gitignore
 # Dependencies
 node_modules/
+.pnpm-store/
+.yarn/
+.yarn-cache/
 
-# Build artifacts
+# Build outputs
 dist/
 build/
-target/
-
-# Test coverage
 coverage/
-htmlcov/
 .nyc_output/
-.vitest/
+.eslintcache
 
 # Logs
 *.log
-
-# Environment
-.env
-.env.local
-.env.*
-
-# Editors
-.vscode/
-.idea/
-*.swp
-*.swo
-*.tmp
-
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-*.so
-.coverage
-
-# Node.js
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Compiled and binary files
-*.o
-*.obj
-*.exe
-*.dll
-*.so
-*.a
-*.out
+# Environment variables
+.env
+.env.local
+.env.*
+!.env.example
 
-# OS generated files
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
 .DS_Store
 Thumbs.db
 
-# Compression
-*.zip
-*.gz
-*.tar
-*.tgz
-*.bz2
-*.xz
-*.7z
-*.rar
-*.zst
-*.lz4
-*.lzh
-*.cab
-*.arj
-*.rpm
-*.deb
-*.Z
-*.lz
-*.lzo
-*.tar.gz
-*.tar.bz2
-*.tar.xz
-*.tar.zst
+# Testing
+coverage/
+.nyc_output/
+.jest/
 
-# Cache directories
-.cache/
-.cargo/
-.mypy_cache/
-.pytest_cache/
-.hypothesis/
+# TypeScript/JavaScript
+*.tsbuildinfo
+.next/
+.nuxt/
+public/
+api/
 ```
