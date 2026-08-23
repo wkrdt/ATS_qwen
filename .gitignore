@@ -1,48 +1,5 @@
-```
-# Dependencies
-node_modules/
-
-# Vite/Vitest cache
-node_modules/.vite/
-
-# Python cache
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# Build outputs
-dist/
-build/
-target/
-out/
-
-# Virtual environments
-venv/
-.venv/
-.env
-.env.local
-*.env.*
-
-# IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Logs
-*.log
-
-# Temp files
-*.tmp
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Testing
-coverage/
-htmlcov/
-.coverage
-.nyc_output/
+```typescript
+// No build artifacts, dependencies, or temporary files detected in changes
+// Only source file (src/types.ts) was modified
+// No ignores needed
 ```

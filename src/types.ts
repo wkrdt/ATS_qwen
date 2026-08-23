@@ -18,8 +18,12 @@ export interface Company {
   contractFileName?: string;
   contractDriveFileId?: string;
   contractLocalCacheId?: string;
+  // Report recipients (PRD §7 Companies - JSON array of emails)
+  reportRecipients?: string[];
   // Active state (soft-delete replacement)
   isActive: boolean;
+  deactivatedAt?: number; // PRD §7 Companies - timestamp when deactivated
+  notes?: string; // PRD §7 Companies - general notes field
   createdAt: number;
   updatedAt: number;
 }
