@@ -212,7 +212,10 @@ export function CandidatesPage() {
   }, [db.candidates, positionsById, query, posFilter, showRejected]);
 
   const columns: Stage[] = showRejected ? [...ACTIVE_STAGES, "Rejected"] : ACTIVE_STAGES;
-  const byStage = (s: Stage) => visible.filter((k) => k.stage === s).sort((a, b) => b.updatedAt - a.updatedAt);
+  const byStage = (s: Stage) => {
+    const filtered = visible.filter((k) => k.stage === s);
+    return filtered.sort((a, b) => b.updatedAt - a.updatedAt);
+  };
 
   const positionLabel = (k: Candidate) => {
     if (!k.positionId) return "Unassigned";
