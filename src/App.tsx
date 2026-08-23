@@ -227,6 +227,7 @@ function Shell() {
               {page === "requisitions" && <RequisitionsPage />}
               {page === "candidates" && <CandidatesPage />}
               {page === "interviews" && <InterviewsPage />}
+              {page === "settings" && <SettingsPage />}
               {page === "setup" && <SetupPage />}
             </div>
           </div>
