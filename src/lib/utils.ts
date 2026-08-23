@@ -223,6 +223,64 @@ export function findDuplicateCandidates(
 }
 
 // ============================================================
+// Chunk 5 — Slots, Booking, Calendar Rules (PRD §18)
+// ============================================================
+
+import type { PhaseCode } from "../types";
+
+/** Parse time string (HH:mm) to milliseconds from midnight */
+export function parseTimeToMs(timeStr: string): number {
+  const [hours, minutes] = timeStr.split(":").map(Number);
+  return (hours * 60 + minutes) * 60 * 1000;
+}
+
+/** Format milliseconds to HH:mm time string */
+export function formatTimeFromMs(ms: number): string {
+  const totalMinutes = Math.floor(ms / (60 * 1000));
+  const hours = Math.floor(totalMinutes / 60) % 24;
+  const minutes = totalMinutes % 60;
+  return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
+}
+
+/** Simple time formatter for display */
+export function formatTime(timeStr: string): string {
+  return timeStr;
+}
+
+/** Generate Google Meet code (simulated) */
+export function generateMeetCode(): string {
+  const chars = "abcdefghijklmnopqrstuvwxyz";
+  let code = "";
+  for (let i = 0; i < 3; i++) {
+    if (i > 0) code += "-";
+    for (let j = 0; j < 4; j++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+  }
+  return code;
+}
+
+/** Get display name for phase code */
+export function getPhaseDisplayName(phaseCode: PhaseCode): string {
+  const phaseNames: Record<PhaseCode, string> = {
+    SCREENING: "Screening",
+    SCREENING_INTERVIEW: "Screening Interview",
+    PSIKOTEST: "Psychometric Test",
+    TECHNICAL_SKILL_ASSESSMENT: "Technical Assessment",
+    ADDITIONAL_ASSESSMENT: "Additional Assessment",
+    ADDITIONAL_INTERVIEW: "Additional Interview",
+    REFERENCE_CHECK: "Reference Check",
+    BACKGROUND_CHECK: "Background Check",
+    MCU_MEDICAL: "Medical Check-up",
+    USER_INTERVIEW: "User Interview",
+    OFFER: "Offer",
+    PLACED: "Placed",
+    ONBOARDING: "Onboarding"
+  };
+  return phaseNames[phaseCode] || phaseCode;
+}
+
+// ============================================================
 // Chunk 4 — Dashboard, Kanban & Productivity Metrics (PRD §15.3)
 // ============================================================
 

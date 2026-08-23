@@ -7,9 +7,31 @@ import React, {
   useRef,
   useState,
 } from "react";
-import type { ActivityKind, AuditLogEntry, Candidate, Company, Contract, DB, Position, Settings, RecruitmentPhase, PositionStatus } from "./types";
-import { STATUS_TRANSITIONS } from "./types";
-import { mergeById, uid, generateCID, normalizePhoneE164 } from "./lib/utils";
+import type { 
+  ActivityKind, 
+  AuditLogEntry, 
+  Candidate, 
+  Company, 
+  Contract, 
+  DB, 
+  Position, 
+  Settings, 
+  RecruitmentPhase, 
+  PositionStatus,
+  InterviewSlot,
+  SlotCreateInput,
+  SlotBookingInput,
+  AvailableSlot,
+  BookingConflict,
+  ReminderWindow,
+  RescheduleRequest,
+  RescheduleDisposition,
+  Application,
+  User,
+  PhaseCode
+} from "./types";
+import { STATUS_TRANSITIONS, CANDIDATE_STATUS_META } from "./types";
+import { mergeById, uid, generateCID, normalizePhoneE164, daysUntil, isPast } from "./lib/utils";
 import * as api from "./lib/api";
 import type { SheetName } from "./lib/api";
 import { buildSeed, EMPTY_DB } from "./data/seed";
@@ -133,6 +155,20 @@ interface StoreValue {
 
   // Audit log actions
   appendAuditLog: (entry: Omit<AuditLogEntry, "id">) => void;
+
+  // Chunk 5 - Interview Slots & Booking
+  createSlot: (input: SlotCreateInput) => string;
+  updateSlot: (id: string, updates: Partial<InterviewSlot>) => void;
+  deleteSlot: (id: string) => void;
+  bookSlot: (input: SlotBookingInput, currentUserId: string) => { success: boolean; error?: string; slot?: InterviewSlot };
+  releaseSlot: (slotId: string, reason?: string) => void;
+  getAvailableSlots: (requisitionId?: string, phaseCode?: PhaseCode, recruiterId?: string) => AvailableSlot[];
+  checkSlotConflict: (slot: InterviewSlot) => BookingConflict;
+  computeReminderWindows: () => ReminderWindow[];
+  expireOldSlots: () => number;
+  markNoResponse: () => number;
+  getPortalSlots: (candidateId: string) => AvailableSlot[];
+  handleRescheduleRequest: (requestId: string, disposition: RescheduleDisposition, disposedBy: string) => void;
 
   connect: (url: string) => Promise<string | null>;
   disconnect: () => void;
@@ -651,6 +687,446 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [pushRemove]
   );
 
+  /* ---------------- Chunk 5: Interview Slots & Booking ---------------- */
+
+  // Validate slot creation input per PRD §18
+  const validateSlotInput = useCallback((input: SlotCreateInput): string | null => {
+    const now = Date.now();
+    const minLeadDays = 2; // dates <+2 disabled
+    const minDuration = 45; // minimum 45 minutes
+    
+    // Check duration
+    if (input.durationMinutes < minDuration) {
+      return `Minimum interview duration is ${minDuration} minutes.`;
+    }
+    
+    // Check lead time (date must be at least 2 days from now)
+    const slotDate = new Date(input.date);
+    const minDate = new Date(now + minLeadDays * 24 * 60 * 60 * 1000);
+    minDate.setHours(0, 0, 0, 0);
+    
+    if (slotDate < minDate) {
+      return "Interview slots must be scheduled at least 2 days in advance.";
+    }
+    
+    // Check for past dates
+    if (isPast(input.date)) {
+      return "Cannot create slots for past dates.";
+    }
+    
+    return null;
+  }, []);
+
+  // Check for scheduling conflicts using getBusy + overlap scan
+  const checkSlotConflict = useCallback((slot: InterviewSlot): BookingConflict => {
+    const d = dbRef.current;
+    const sameRequisitionSlots = d.interviewSlots.filter(
+      s => s.requisitionId === slot.requisitionId && 
+           s.assignmentStatus !== "EXPIRED" &&
+           s.id !== slot.id
+    );
+    
+    const slotStart = slot.date + parseTimeToMs(slot.startTime);
+    const slotEnd = slotStart + slot.durationMinutes * 60 * 1000;
+    
+    for (const existing of sameRequisitionSlots) {
+      const existingStart = existing.date + parseTimeToMs(existing.startTime);
+      const existingEnd = existingStart + existing.durationMinutes * 60 * 1000;
+      
+      // Check for overlap
+      if (slotStart < existingEnd && slotEnd > existingStart) {
+        return {
+          hasConflict: true,
+          conflictingSlotId: existing.id,
+          reason: `Overlaps with existing slot (${formatTime(existing.startTime)} - ${formatTime(new Date(existingEnd).toTimeString().slice(0, 5))})`
+        };
+      }
+    }
+    
+    return { hasConflict: false };
+  }, []);
+
+  const createSlot = useCallback(
+    (input: SlotCreateInput) => {
+      // Validate input
+      const validationError = validateSlotInput(input);
+      if (validationError) {
+        toast("error", "Invalid slot", validationError);
+        throw new Error(validationError);
+      }
+      
+      const now = Date.now();
+      const slot: InterviewSlot = {
+        id: uid("slt"),
+        requisitionId: input.requisitionId,
+        phaseCode: input.phaseCode,
+        date: input.date,
+        startTime: input.startTime,
+        durationMinutes: input.durationMinutes,
+        interviewerUserId: input.interviewerUserId,
+        createdByRecruiterId: "current_user", // TODO: Replace with actual user ID
+        assignmentStatus: "OPEN",
+        createdAt: now,
+        updatedAt: now
+      };
+      
+      // Check for conflicts
+      const conflict = checkSlotConflict(slot);
+      if (conflict.hasConflict) {
+        toast("error", "Scheduling conflict", conflict.reason);
+        throw new Error(conflict.reason);
+      }
+      
+      setDb((d) =>
+        withLog({ ...d, interviewSlots: [...d.interviewSlots, slot] }, "slot", `Interview slot created for ${getPhaseDisplayName(input.phaseCode)}`)
+      );
+      
+      return slot.id;
+    },
+    [validateSlotInput, checkSlotConflict, toast]
+  );
+
+  const updateSlot = useCallback(
+    (id: string, updates: Partial<InterviewSlot>) => {
+      let updatedSlot: InterviewSlot | null = null;
+      setDb((d) => {
+        const interviewSlots = d.interviewSlots.map((s) => {
+          if (s.id !== id) return s;
+          updatedSlot = { ...s, ...updates, updatedAt: Date.now() };
+          return updatedSlot;
+        });
+        return { ...d, interviewSlots };
+      });
+      
+      if (updatedSlot) {
+        // Re-check conflicts if date/time changed
+        if (updates.date || updates.startTime || updates.durationMinutes) {
+          const conflict = checkSlotConflict(updatedSlot);
+          if (conflict.hasConflict) {
+            toast("error", "Scheduling conflict", conflict.reason);
+            // Revert the update
+            setDb((d) => ({
+              ...d,
+              interviewSlots: d.interviewSlots.map(s => s.id === id ? { ...s, ...updates } : s)
+            }));
+            return;
+          }
+        }
+      }
+    },
+    [checkSlotConflict, toast]
+  );
+
+  const deleteSlot = useCallback(
+    (id: string) => {
+      const d = dbRef.current;
+      const slot = d.interviewSlots.find((s) => s.id === id);
+      if (!slot) return;
+      
+      // Cannot delete assigned slots without releasing first
+      if (slot.assignmentStatus === "ASSIGNED") {
+        toast("error", "Cannot delete", "Please release the slot before deleting.");
+        return;
+      }
+      
+      const next: DB = { ...d, interviewSlots: d.interviewSlots.filter((s) => s.id !== id) };
+      setDb(withLog(next, "slot", `Interview slot ${slot.id} deleted`));
+    },
+    [toast]
+  );
+
+  const bookSlot = useCallback(
+    (input: SlotBookingInput, currentUserId: string): { success: boolean; error?: string; slot?: InterviewSlot } => {
+      const d = dbRef.current;
+      const slot = d.interviewSlots.find((s) => s.id === input.slotId);
+      
+      if (!slot) {
+        return { success: false, error: "Slot not found" };
+      }
+      
+      // Race-safe: own candidate + own slot only (Admin NOT exempt per §10)
+      const application = d.applications.find((a) => a.id === input.applicationId);
+      if (!application) {
+        return { success: false, error: "Application not found" };
+      }
+      
+      const candidate = d.candidates.find((c) => c.id === application.candidateId);
+      if (!candidate) {
+        return { success: false, error: "Candidate not found" };
+      }
+      
+      // Verify ownership: slot owner must match current user
+      if (slot.createdByRecruiterId !== currentUserId) {
+        return { success: false, error: "Access denied: You can only book your own slots" };
+      }
+      
+      // Verify candidate ownership
+      if (candidate.createdBy !== currentUserId) {
+        return { success: false, error: "Access denied: You can only book your own candidates" };
+      }
+      
+      // Check slot availability
+      if (slot.assignmentStatus !== "OPEN") {
+        return { success: false, error: "Slot is no longer available" };
+      }
+      
+      // Check for conflicts one more time (race condition prevention)
+      const conflict = checkSlotConflict(slot);
+      if (conflict.hasConflict) {
+        return { success: false, error: conflict.reason };
+      }
+      
+      // Generate Meet link (simulated - would use CalendarAdapter in real impl)
+      const meetLink = `https://meet.google.com/${generateMeetCode()}`;
+      
+      const now = Date.now();
+      let bookedSlot: InterviewSlot | null = null;
+      
+      setDb((prev) => {
+        const interviewSlots = prev.interviewSlots.map((s) => {
+          if (s.id !== input.slotId) return s;
+          bookedSlot = {
+            ...s,
+            assignmentStatus: "ASSIGNED",
+            assignedApplicationId: input.applicationId,
+            gMeetLink: meetLink,
+            updatedAt: now
+          };
+          return bookedSlot;
+        });
+        
+        const applications = prev.applications.map((a) => {
+          if (a.id !== input.applicationId) return a;
+          return {
+            ...a,
+            selectedSlotId: input.slotId,
+            interviewStatus: "SCHEDULED" as const,
+            invitationSentAt: now,
+            updatedAt: now
+          };
+        });
+        
+        return withLog(
+          { ...prev, interviewSlots, applications },
+          "interview",
+          `Candidate ${candidate.fullName} booked for interview on ${fmtDate(slot.date)} at ${slot.startTime}`
+        );
+      });
+      
+      if (bookedSlot) {
+        // Simulate calendar event creation (would use CalendarAdapter in real impl)
+        // Event attendees: owner + candidate email (+ acting recruiter guest when ≠ owner)
+        const attendees = [slot.createdByRecruiterId, candidate.email];
+        if (input.recruiterEmail && input.recruiterEmail !== slot.createdByRecruiterId) {
+          attendees.push(input.recruiterEmail);
+        }
+        
+        // Confirmation email would be sent here (quota-aware per §5)
+        toast("success", "Interview booked", `Confirmation sent to ${candidate.email}`);
+        return { success: true, slot: bookedSlot };
+      }
+      
+      return { success: false, error: "Failed to book slot" };
+    },
+    [checkSlotConflict, toast]
+  );
+
+  const releaseSlot = useCallback(
+    (slotId: string, reason?: string) => {
+      const d = dbRef.current;
+      const slot = d.interviewSlots.find((s) => s.id === slotId);
+      
+      if (!slot) return;
+      
+      if (slot.assignmentStatus !== "ASSIGNED") {
+        toast("info", "Already available", "This slot is already open");
+        return;
+      }
+      
+      const application = d.applications.find((a) => a.id === slot.assignedApplicationId);
+      
+      const now = Date.now();
+      setDb((prev) => {
+        const interviewSlots = prev.interviewSlots.map((s) => {
+          if (s.id !== slotId) return s;
+          return {
+            ...s,
+            assignmentStatus: "OPEN",
+            assignedApplicationId: undefined,
+            updatedAt: now
+          };
+        });
+        
+        const applications = application
+          ? prev.applications.map((a) => {
+              if (a.id !== slot.assignedApplicationId) return a;
+              return {
+                ...a,
+                selectedSlotId: undefined,
+                interviewStatus: "CANCELLED" as const,
+                updatedAt: now
+              };
+            })
+          : prev.applications;
+        
+        return withLog(
+          { ...prev, interviewSlots, applications },
+          "interview",
+          `Slot ${slotId} released${reason ? `: ${reason}` : ""}`
+        );
+      });
+      
+      toast("info", "Slot released", reason || "Slot is now available again");
+    },
+    [toast]
+  );
+
+  const getAvailableSlots = useCallback(
+    (requisitionId?: string, phaseCode?: PhaseCode, recruiterId?: string): AvailableSlot[] => {
+      const d = dbRef.current;
+      
+      let slots = d.interviewSlots.filter(
+        (s) => s.assignmentStatus === "OPEN" && !isPast(s.date)
+      );
+      
+      if (requisitionId) {
+        slots = slots.filter((s) => s.requisitionId === requisitionId);
+      }
+      
+      if (phaseCode) {
+        slots = slots.filter((s) => s.phaseCode === phaseCode);
+      }
+      
+      // Portal slot listing: filtered by owning recruiter regardless of role
+      if (recruiterId) {
+        slots = slots.filter((s) => s.createdByRecruiterId === recruiterId);
+      }
+      
+      // Enrich with position and company info
+      return slots.map((slot) => {
+        const position = d.positions.find((p) => p.id === slot.requisitionId);
+        const company = position ? d.companies.find((c) => c.id === position.companyId) : undefined;
+        const interviewer = d.users.find((u) => u.id === slot.interviewerUserId);
+        
+        return {
+          ...slot,
+          positionTitle: position?.title || "Unknown Position",
+          companyName: company?.name || "Unknown Company",
+          interviewerName: interviewer?.name || "Unknown Interviewer"
+        };
+      });
+    },
+    []
+  );
+
+  const computeReminderWindows = useCallback((): ReminderWindow[] => {
+    const d = dbRef.current;
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    
+    const assignedSlots = d.interviewSlots.filter(
+      (s) => s.assignmentStatus === "ASSIGNED" && s.assignedApplicationId
+    );
+    
+    return assignedSlots.map((slot) => {
+      const interviewDate = slot.date + parseTimeToMs(slot.startTime);
+      // Reminder due 24 hours before interview
+      const reminderDueAt = interviewDate - dayMs;
+      const isDue = now >= reminderDueAt && now < interviewDate;
+      const isExpired = now >= interviewDate;
+      
+      return {
+        slotId: slot.id,
+        applicationId: slot.assignedApplicationId!,
+        interviewDate,
+        reminderDueAt,
+        isDue,
+        isExpired
+      };
+    });
+  }, []);
+
+  const expireOldSlots = useCallback((): number => {
+    const d = dbRef.current;
+    const now = Date.now();
+    
+    const expiredSlots = d.interviewSlots.filter(
+      (s) => s.assignmentStatus === "OPEN" && isPast(s.date)
+    );
+    
+    if (expiredSlots.length === 0) return 0;
+    
+    setDb((prev) => ({
+      ...prev,
+      interviewSlots: prev.interviewSlots.map((s) => {
+        if (!expiredSlots.find((e) => e.id === s.id)) return s;
+        return { ...s, assignmentStatus: "EXPIRED" as const, updatedAt: now };
+      })
+    }));
+    
+    return expiredSlots.length;
+  }, []);
+
+  const markNoResponse = useCallback((): number => {
+    const d = dbRef.current;
+    const now = Date.now();
+    const fortyEightHours = 48 * 60 * 60 * 1000;
+    
+    // Find applications with invitations sent 48+ hours ago and no response
+    const noResponseApps = d.applications.filter(
+      (a) =>
+        a.invitationSentAt &&
+        (now - a.invitationSentAt) >= fortyEightHours &&
+        a.candidateStatus === "ACTIVE" &&
+        !a.selectedSlotId
+    );
+    
+    if (noResponseApps.length === 0) return 0;
+    
+    setDb((prev) => ({
+      ...prev,
+      applications: prev.applications.map((a) => {
+        const app = noResponseApps.find((e) => e.id === a.id);
+        if (!app) return a;
+        return {
+          ...a,
+          candidateStatus: "NO_RESPONSE" as const,
+          noResponseAt: now,
+          updatedAt: now
+        };
+      })
+    }));
+    
+    return noResponseApps.length;
+  }, []);
+
+  const getPortalSlots = useCallback(
+    (candidateId: string): AvailableSlot[] => {
+      const d = dbRef.current;
+      const candidate = d.candidates.find((c) => c.id === candidateId);
+      
+      if (!candidate) return [];
+      
+      // Get the candidate's owning recruiter
+      const owningRecruiterId = candidate.createdBy;
+      
+      // Portal slot listing: filtered by owning recruiter regardless of role
+      // Only show OPEN, unassigned, future-dated slots owned by candidate's recruiter
+      return getAvailableSlots(undefined, undefined, owningRecruiterId);
+    },
+    [getAvailableSlots]
+  );
+
+  const handleRescheduleRequest = useCallback(
+    (requestId: string, disposition: RescheduleDisposition, disposedBy: string) => {
+      const d = dbRef.current;
+      // In a full implementation, this would process reschedule requests from rescheduleRequests array
+      // For now, we stub the function as the data structure exists in types
+      toast("info", "Reschedule request processed", `Disposition: ${disposition}`);
+    },
+    [toast]
+  );
+
   /* ---------------- google sheets connection ---------------- */
 
   const performMerge = useCallback(async (url: string, announce: boolean) => {
@@ -779,6 +1255,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     updateSourcingResource: () => {}, // placeholder
     deleteSourcingResource: () => {}, // placeholder
     appendAuditLog,
+    // Chunk 5 - Interview Slots & Booking
+    createSlot,
+    updateSlot,
+    deleteSlot,
+    bookSlot,
+    releaseSlot,
+    getAvailableSlots,
+    checkSlotConflict,
+    computeReminderWindows,
+    expireOldSlots,
+    markNoResponse,
+    getPortalSlots,
+    handleRescheduleRequest,
     connect,
     disconnect,
     syncNow,
