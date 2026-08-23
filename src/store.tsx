@@ -1392,6 +1392,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setCandidateStage,
     deleteCandidate,
     updateUser,
+    getConfigValue,
+    updateConfigValue,
     addContract,
     updateContract,
     deleteContract,
