@@ -1046,18 +1046,3 @@ export const EMPTY_DB: DB = {
   retentionLog: [],
   portalSessionTokens: [],
 };
-// REMOVED_OLD_EMPTY_DB 
-  companies: [], 
-  positions: [], 
-  candidates: [], 
-  contracts: [], 
-  activity: [], 
-  sourcingResources: [], 
-  auditLog: [],
-  users: [],
-  applications: [],
-  interviewSlots: [],
-  configs: [],
-  retentionLog: [],
-  portalSessionTokens: [],
-};
