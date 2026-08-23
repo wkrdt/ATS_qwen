@@ -7,21 +7,18 @@ dist/
 build/
 target/
 
-# Temporary files
-*.tmp
-*.temp
-
-# Logs
+# Logs and temp files
 *.log
+*.tmp
+
+# Editors
+.vscode/
+.idea/
 
 # Environment
 .env
 .env.local
 *.env.*
-
-# Editors
-.vscode/
-.idea/
 
 # Python
 __pycache__/
@@ -29,20 +26,6 @@ __pycache__/
 *.pyo
 *.pyd
 
-# Compiled files
-*.o
-*.obj
-*.so
-*.a
-*.dll
-*.exe
-*.class
-
-# Coverage
-coverage/
-htmlcov/
-.coverage
-
-# Testing
-.vitest/
+# Vite/Vitest cache
+.node_modules/.vite/
 ```
