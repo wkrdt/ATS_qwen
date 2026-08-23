@@ -5,7 +5,7 @@ import { IconUser, IconMail, IconPhone, IconBriefcase, IconPencil } from "../com
 import type { User } from "../types";
 
 export function SettingsPage() {
-  const { db, usersById, toast } = useStore();
+  const { db, toast } = useStore();
   const [panel, setPanel] = useState<{ mode: "editProfile"; user: User } | null>(null);
 
   // Get current user (first active user for demo)
