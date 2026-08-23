@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import type { ActivityKind, AuditLogEntry, Candidate, Company, Contract, DB, Position, Settings, Stage, SourcingResource, RecruitmentPhase, PositionStatus } from "./types";
+import type { ActivityKind, AuditLogEntry, Candidate, Company, Contract, DB, Position, Settings, RecruitmentPhase, PositionStatus } from "./types";
 import { STATUS_TRANSITIONS } from "./types";
 import { mergeById, uid, generateCID, normalizePhoneE164 } from "./lib/utils";
 import * as api from "./lib/api";
@@ -57,17 +57,6 @@ export interface CompanyInput {
   isActive?: boolean;
 }
 
-export interface SourcingResourceInput {
-  companyId: string;
-  resourceName: string;
-  resourceType: string;
-  url: string;
-  accountUsername: string;
-  credentialReference: string;
-  accessStatus: SourcingResource["accessStatus"];
-  notes?: string;
-}
-
 export interface PositionInput {
   companyId: string;
   title: string;
@@ -94,14 +83,10 @@ export interface PositionInput {
 }
 
 export interface CandidateInput {
-  name: string;
-  email: string;
+  fullName: string;
   phone: string;
+  cvFile?: File | null;
   positionId: string | null;
-  stage: Stage;
-  source: string;
-  note: string;
-  cid?: string; // Optional CID - auto-generated if not provided
 }
 
 export interface ContractInput {
@@ -140,16 +125,11 @@ interface StoreValue {
 
   addCandidate: (input: CandidateInput) => string;
   updateCandidate: (id: string, input: CandidateInput) => void;
-  setCandidateStage: (id: string, stage: Stage) => void;
   deleteCandidate: (id: string) => void;
 
   addContract: (input: ContractInput) => string;
   updateContract: (id: string, input: ContractInput) => void;
   deleteContract: (id: string) => void;
-
-  addSourcingResource: (input: SourcingResourceInput) => string;
-  updateSourcingResource: (id: string, input: Partial<SourcingResourceInput>) => void;
-  deleteSourcingResource: (id: string) => void;
 
   // Audit log actions
   appendAuditLog: (entry: Omit<AuditLogEntry, "id">) => void;

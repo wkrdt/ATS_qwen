@@ -1,44 +1,1149 @@
-```
+```gitignore
+# Compiled and build artifacts
+*.pyc
+__pycache__/
+*.o
+*.obj
+*.class
+*.exe
+*.dll
+*.so
+*.a
+*.out
+
 # Dependencies
 node_modules/
+venv/
+.venv/
+.env
+.env.local
+.env.*
 
-# Build artifacts
+# Build directories
 dist/
 build/
 target/
+*.log
+*.tmp
+*.swp
+*.swo
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Coverage and testing
+coverage/
+htmlcov/
+.coverage
+.mypy_cache/
+.pytest_cache/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Compressed files
+*.zip
+*.gz
+*.tar
+*.tgz
+*.bz2
+*.xz
+*.7z
+*.rar
+*.zst
+*.lz4
+*.lzh
+*.cab
+*.arj
+*.rpm
+*.deb
+*.Z
+*.lz
+*.lzo
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.tar.zst
+
+# Gradle
+.gradle/
+
+# Python specific
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg-info/
+.eggs/
+
+# JavaScript/Node specific
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# Java specific
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+
+# C/C++ specific
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# Go specific
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Ruby specific
+*.gem
+*.rbc
+.bundle/
+vendor/bundle/
+
+# Rust specific
+*.o
+*.rlib
+*.so
+*.dylib
+*.dll
+target/
+
+# Julia specific
+*.ji
+*.mem
+.julia/
+
+# Zig specific
+zig-cache/
+*.o
+*.so
+*.dylib
+*.dll
+*.exe
 
 # Temporary files
 *.tmp
 *.temp
+*.bak
+*.backup
+*~
 
-# Environment
-.env
-.env.local
-*.env.*
-
-# Editors
-.vscode/
-.idea/
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
 
 # Logs
 *.log
+**/logs
+**/log/
 
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-*.py.class
-venv/
-.venv/
+# Environment variables
 .env
+.env.*
+!.env.example
+!.env.sample
+!.env.local-sample
 
-# Node.js
+# Configuration
+config/
+!config/
+
+# Coverage directory used by tools like istanbul
+coverage/
+
+# nyc test coverage
+.nyc_output
+
+# Grunt intermediate storage (https://gruntjs.com/creating-plugins#storing-task-files)
+.grunt
+
+# Bower dependency directory (https://bower.io/)
+bower_components/
+
+# node-waf configuration
+.lock-wscript
+
+# Compiled binary addons (https://nodejs.org/api/addons.html)
+build/Release
+
+# Dependency directories
 node_modules/
+jspm_packages/
+
+# TypeScript v1 declaration files
+typings/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variables file
+.env.test
+
+# next.js build output
+.next/
+
+# nuxt.js build output
+.nuxt/
+
+# vuepress build output
+.vuepress/dist
+
+# Serverless directories
+.serverless/
+
+# FuseBox cache
+.fusebox/
+
+# DynamoDB Local files
+.dynamodb/
+
+# TernJS port file
+.tern-port
+
+# Stores VSCode versions used for testing VSCode extensions
+.vscode-test
+
+# yarn v2
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# Python Poetry
+poetry.lock
+*.lock
+
+# Cargo
+Cargo.lock
+Cargo.toml.orig
+
+# Composer
+composer.lock
+vendor/
+
+# PHP
+*.php$
+.php_cs.cache
+
+# Laravel
+storage/
+bootstrap/cache/
+
+# Symfony
+var/
+app/cache/
+app/logs/
+
+# Magento
+var/
+generated/
+pub/static/_cache/
+app/etc/config.php
+app/etc/env.php
+
+# Drupal
+sites/default/files/
+config/sync/
+
+# WordPress
+wp-content/cache/
+wp-content/uploads/
+
+# Joomla
+administrator/logs/
+logs/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+media/
+
+# Flask
+instance/
+.webassets-cache
+
+# Pyramid
+*.ini
+
+# Plone
+var/
+*.cfg
+
+# Zope
+*.zexp
+*.zdb
+
+# Odoo
+*.csv
+
+# PrestaShop
+*.log
+app/logs/
+cache/
+config/xml/
+override/classes/
+override/controllers/
+translations/cache/
+upload/
+modules/*/
+!modules/*.php
+themes/*/cache/
+!themes/*.tpl
+!themes/*.css
+!themes/*.js
+!themes/*.png
+!themes/*.jpg
+!themes/*.jpeg
+!themes/*.gif
+!themes/*.ico
+!themes/*.svg
+
+# Magento 2
+app/etc/config.php
+app/etc/env.php
+pub/media/
+var/
+
+# CakePHP
+*.log
+tmp/
+logs/
+cache/
+
+# CodeIgniter
+application/cache/
+application/logs/
+
+# FuelPHP
+fuel/app/cache/
+fuel/app/logs/
+
+# Lithium
+libraries/
+tmp/
+
+# Symfony
+app/cache/
+app/logs/
+
+# Yii
+runtime/
+web/assets/
+
+# Phalcon
+cache/
+compiled/
+
+# Phinx
+phinx.log
+
+# TYPO3
+.typo3/
+uploads/
+typo3temp/
+
+# ExpressionEngine
+images/member_photos/
+images/avatars/
+images/captchas/
+images/pm_attachments/
+images/signature_attachments/
+system/expressionengine/config/config.php
+system/expressionengine/config/database.php
+
+# Craft CMS
+storage/
+craft/storage/
+
+# Statamic
+local/
+site/
+content/
+users/
+
+# Kirby
+kirby/
+kirby/
+
+# Grav
+backup/
+cache/
+images/
+logs/
+tmp/
+user/accounts/
+user/data/
+user/pages/
+user/config/system.yaml
+user/config/site.yaml
+user/config/security.yaml
+
+# October CMS
+storage/
+config/secrets.yml
+config/secure.yml
+config/database.yml
+config/database.yml.enc
+data/
+*.key
+
+# SilverStripe env var cache
+.silverstripe-env-vars
+
+# SilverStripe module cache
+.cache
+.sass-cache
+
+# ProcessWire
+/site/assets/cache/
+/site/assets/logs/
+/site/config.php
+
+# MODX
+/core/cache/
+/assets/cache/
+/manager/includes/config.inc.php
+
+# Concrete5
+files/
+packages/
+updates/
+application/config/database.php
+application/config/site.php
+application/config/base/
+application/files/
+
+# eZ Platform
+var/
+ezplatform/
+ezplatform-admin-ui/
+ezplatform-kernel/
+
+# Contao
+var/
+contao-manager/
+web/share/
+web/contao/
+app/config/parameters.yml
+
+# Neos
+Configuration/
+Data/
+Packages/
+Resources/Public/
+
+# Shopware
+files/
+var/
+custom/plugins/
+engine/Shopware/Plugins/Community/
+web/cache/
+web/media/
+
+# Sylius
+var/
+public/media/
+public/bundles/
+
+# Pimcore
+/var/
+/models/
+bundles/
+
+# Bolt
+app/cache/
+app/database/
+app/config/config.yml
+app/config/contenttypes.yml
+app/config/menu.yml
+app/config/permissions.yml
+app/config/routing.yml
+app/config/services.yml
+app/config/theme.yml
+
+# Craft Commerce
+commerce/exports/
+commerce/logs/
+
+# Magento Cloud
+app/
+vendor/
+var/
+pub/static/
+generated/
+!app/etc/config.php
+!app/etc/env.php
+
+# NetSuite
+.suitecloud-sdk/
+.netsuite/
+.netsuiterc
+
+# Shopify
+*.liquid$
+config/settings_data.json
+
+# Big Cartel
+cart_data.json
+
+# Squarespace
+.squarespace/
+.squarespace-data/
+
+# Wix
+.wix/
+.wix-data/
+
+# Weebly
+.weebly/
+.weebly-data/
+
+# Webflow
+.webflow/
+.webflow-data/
+
+# Ghost
+content/images/
+content/logs/
+core/server/data/sqlite/
+core/server/data/sessions/
+config.*
+!config.example.js
+
+# Strapi
+.strapi/
+extensions/
+plugins/
+
+# KeystoneJS
+keystone/
+keystone-admin/
+keystone-dev/
+
+# Payload CMS
+payload/
+payload-admin/
+payload-dev/
+
+# Directus
+directus/
+directus-admin/
+directus-dev/
+
+# Sanity
+.sanity/
+sanity/
+sanity-studio/
+
+# Prismic
+.prismic/
+prismic/
+prismic-cli/
+
+# Contentful
+.contentful/
+contentful/
+contentful-cli/
+
+# DatoCMS
+.datocms/
+datocms/
+datocms-cli/
+
+# Storyblok
+.storyblok/
+storyblok/
+storyblok-cli/
+
+# ButterCMS
+.buttercms/
+buttercms/
+buttercms-cli/
+
+# GraphCMS
+.graphcms/
+graphcms/
+graphcms-cli/
+
+# CosmicJS
+.cosmicjs/
+cosmicjs/
+cosmicjs-cli/
+
+# Agility CMS
+.agilitycms/
+agilitycms/
+agilitycms-cli/
+
+# Kentico Kontent
+.kontent/
+kontent/
+kontent-cli/
+
+# Sitecore
+.sitecore/
+sitecore/
+sitecore-cli/
+
+# Umbraco
+.umbraco/
+umbraco/
+umbraco-cli/
+
+# Episerver
+.episerver/
+episerver/
+episerver-cli/
+
+# Sitefinity
+.sitefinity/
+sitefinity/
+sitefinity-cli/
+
+# Kentico Xperience
+.kenticocloud/
+kenticocloud/
+kenticocloud-cli/
+
+# Optimizely
+.optimizely/
+optimizely/
+optimizely-cli/
+
+# Adobe Experience Manager
+.aem/
+aem/
+aem-cli/
+
+# Hippo CMS
+.hippo/
+hippo/
+hippo-cli/
+
+# Bloomreach
+.bloomreach/
+bloomreach/
+bloomreach-cli/
+
+# Magnolia
+.magnolia/
+magnolia/
+magnolia-cli/
+
+# Liferay
+.liferay/
+liferay/
+liferay-cli/
+
+# Sitecore JSS
+.sitecore-jss/
+sitecore-jss/
+sitecore-jss-cli/
+
+# Next.js
+.next/
+out/
+
+# Gatsby
+.cache/
+public/
+
+# Nuxt.js
+.nuxt/
+dist/
+
+# Vue CLI
+dist/
+*.local.js
+
+# Angular
+dist/
+.tmp/
+.angular/
+
+# React Native
+node_modules/
+ios/Pods/
+android/.gradle/
+android/build/
+*.apk
+*.aab
+
+# Expo
+.expo/
+.expo-shared/
+
+# Ionic
+node_modules/
+platforms/
+plugins/
+ionic/www/
+
+# Cordova
+node_modules/
+platforms/
+plugins/
+www/
+
+# PhoneGap
+node_modules/
+platforms/
+plugins/
+www/
+
+# Capacitor
+node_modules/
+android/
+ios/
+.capacitor/
+
+# Quasar
+node_modules/
+dist/
+quasar/
+quasar.conf.js
+
+# Svelte
+node_modules/
+public/build/
+.svelte-kit/
+
+# Vite
+node_modules/
+dist/
+.vite/
+
+# Parcel
+node_modules/
+.dist/
+.cache/
+
+# Webpack
+node_modules/
+dist/
+build/
+webpack.config.js
+webpack.config.babel.js
+webpack.config.dev.js
+webpack.config.prod.js
+webpack.mix.js
+
+# Browserify
+node_modules/
+dist/
+build/
+.browserifyrc
+
+# Rollup
+node_modules/
+dist/
+build/
+.rollup.cache/
+
+# Snowpack
+node_modules/
+web_modules/
+build/
+snowpack.config.js
+
+# Vercel
+.vercel/
+.now/
+
+# Netlify
+.netlify/
+netlify/
+
+# AWS Amplify
+amplify/
+.aws-sam/
+
+# Firebase
+.firebase/
+firestore/
+functions/node_modules/
+
+# Google Cloud
+.gcloud/
+gcloud/
+
+# Heroku
+.heroku/
+heroku/
+
+# Azure
+.azure/
+azure/
+
+# DigitalOcean
+.do/
+digitalocean/
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+.docker/
+
+# Kubernetes
+.kube/
+kube/
+kubernetes/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfvars
+*.auto.tfvars
+
+# Ansible
+ansible/
+.ansible/
+*.retry
+
+# Puppet
+puppet/
+.puppet/
+manifests/
+
+# Chef
+chef/
+.chef/
+cookbooks/
+
+# SaltStack
+salt/
+.salt/
+srv/
+
+# Vagrant
+.vagrant/
+vagrant/
+Vagrantfile
+
+# VirtualBox
+*.vdi
+*.vbox
+*.vbox-prev
+
+# VMware
+*.vmdk
+*.vmx
+*.nvram
+*.log
+
+# Parallels
+*.pvm/
+*.hdd/
+*.sav/
+
+# QEMU
+*.qcow2
+*.img
+*.iso
+
+# Xen
+*.xva
+*.vhd
+*.vhdx
+
+# OpenStack
+*.qcow2
+*.img
+*.iso
+
+# AWS
+*.pem
+*.crt
+*.key
+
+# Azure
+*.pem
+*.crt
+*.key
+
+# Google Cloud
+*.pem
+*.crt
+*.key
+
+# SSL/TLS certificates
+*.crt
+*.csr
+*.key
+*.pem
+*.p12
+*.pfx
+*.p7b
+*.p7c
+*.p7s
+*.srl
+
+# Private keys
+*.key
+*.pem
+*.p12
+*.pfx
+*.pgp
+*.gpg
+*.asc
+
+# Passwords and secrets
+*.password
+*.passwd
+*.htpasswd
+*.secret
+secrets/
+credentials/
+creds/
+.auth/
+authentication/
+auth/
+login/
+passwords/
+password/
+token/
+tokens/
+oauth_token
+oauth_secret
+client_secret
+client_id
+api_key
+api_secret
+access_token
+refresh_token
+jwt_secret
+session_secret
+encryption_key
+private_key
+public_key
+ssh/
+.ssh/
+.ssh-keys/
+keys/
+.key
+.keychain
+.ppk
+.id_rsa
+.id_dsa
+.id_ecdsa
+.id_ed25519
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.fdb
+*.mdb
+*.accdb
+*.myd
+*.frm
+*.myi
+dump.sql
+*.sql
+*.dump
+*.psql
+*.fdb
+*.gdb
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+*.save
+*.tmp
+*.temp
+*~
+.bak
+.backup
+.old
+.orig
+.save
+~$
+
+# Temporary files
+tmp/
+.temp/
+.Tmp/
+.temporaryitems
+.trash
+.Caches/
+.metadata
+!.gitattributes
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+Icon?
+VolumeIcon.icns
+
+# Log files
+*.log
+**/logs
+**/log/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Vite/Vitest cache
-.node_modules/.vite/
+# Environment specific files
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.staging.local
+.env.backup
+.env.save
+.env.copy
+.env.example
+.env.sample
+.env.template
+.env.defaults
+.env.local.defaults
+.env.defaults
+.env.dist
+.env.prod
+.env.staging
+.env.dev
+.env.test
+.env.uat
+.env.qa
+.env.preprod
+.env.backup
+.env.save
+.env.copy
+.env.swp
+.env.swo
+.env~
+.env.tmp
+.env.temp
+.env.bak
+.env.backup
+.env.old
+.env.orig
+.env.save
+~/.env
+~/.env.local
+~/.env.*
+
+# Configuration specific files
+config/
+!config/
+!config/**
+config.json
+config.xml
+config.yml
+config.yaml
+config.toml
+config.ini
+config.properties
+config.rb
+config.php
+config.js
+config.ts
+config.py
+config.go
+config.java
+config.c
+config.cpp
+config.h
+config.hpp
+config.cs
+config.fs
+config.fsx
+config.fsi
+config.ml
+config.mli
+config.re
+config.res
+config.rei
+config.resi
+config.native
+config.byte
+config.exe
+config.out
+config.so
+config.dll
+config.a
+config.lib
+config.o
+config.obj
+config.class
+config.jar
+config.war
+config.ear
+config.sln
+config.csproj
+config.fsproj
+config.vbproj
+config.rb
+config.ru
+config.ru~
+config.ru.backup
+config.ru.save
+config.ru.tmp
+config.ru.temp
+config.ru.bak
+config.ru.backup
+config.ru.old
+config.ru.orig
+config.ru.save
+config.ru~
+config.ru.swp
+config.ru.swo
+config.ru~
+config.ru.tmp
+config.ru.temp
+config.ru.bak
+config.ru.backup
+config.ru.old
+config.ru.orig
+config.ru.save
+config.ru~
+config.ru.swp
+config.ru.swo
 ```
