@@ -128,6 +128,8 @@ export function PositionsPage() {
             className="absolute left-3 top-1/2 -translate-y-1/2 text-pine-400"
           />
           <input
+            id="position-search"
+            name="positionSearch"
             type="text"
             placeholder="Search positions..."
             value={searchQuery}
@@ -513,6 +515,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
                   Position Title *
                 </label>
                 <input
+                  id="position-title"
+                  name="positionTitle"
                   type="text"
                   required
                   value={formData.title}
@@ -542,6 +546,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               <div>
                 <label className="block text-sm font-medium text-pine-700">Department</label>
                 <input
+                  id="position-department"
+                  name="department"
                   type="text"
                   value={formData.department || ""}
                   onChange={(e) =>
@@ -575,6 +581,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               <div>
                 <label className="block text-sm font-medium text-pine-700">Headcount</label>
                 <input
+                  id="position-headcount"
+                  name="headcount"
                   type="number"
                   min={1}
                   value={formData.headcount}
@@ -608,6 +616,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               <div>
                 <label className="block text-sm font-medium text-pine-700">Min Salary</label>
                 <input
+                  id="position-min-salary"
+                  name="minSalary"
                   type="number"
                   min={0}
                   value={formData.minSalary}
@@ -624,6 +634,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               <div>
                 <label className="block text-sm font-medium text-pine-700">Max Salary</label>
                 <input
+                  id="position-max-salary"
+                  name="maxSalary"
                   type="number"
                   min={0}
                   value={formData.maxSalary}
@@ -640,6 +652,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
               <div>
                 <label className="block text-sm font-medium text-pine-700">Work Location</label>
                 <input
+                  id="position-work-location"
+                  name="workLocation"
                   type="text"
                   value={formData.workLocation || ""}
                   onChange={(e) =>
@@ -693,6 +707,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
                   Recruitment Reason
                 </label>
                 <input
+                  id="position-recruitment-reason"
+                  name="recruitmentReason"
                   type="text"
                   value={formData.recruitmentReason || ""}
                   onChange={(e) =>
@@ -708,6 +724,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
                   Hiring Manager Name
                 </label>
                 <input
+                  id="position-hiring-manager-name"
+                  name="hiringManagerName"
                   type="text"
                   value={formData.hiringManagerName || ""}
                   onChange={(e) =>
@@ -722,6 +740,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
                   Hiring Manager Email
                 </label>
                 <input
+                  id="position-hiring-manager-email"
+                  name="hiringManagerEmail"
                   type="email"
                   value={formData.hiringManagerEmail || ""}
                   onChange={(e) =>
@@ -750,6 +770,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
                 <label className="block text-sm font-medium text-pine-700">Required Skills</label>
                 <div className="mt-1 flex gap-2">
                   <input
+                    id="position-required-skills"
+                    name="requiredSkills"
                     type="text"
                     value={skillInput}
                     onChange={(e) => setSkillInput(e.target.value)}
@@ -792,6 +814,8 @@ function CreatePositionModal({ companies, onClose, onCreate }: CreatePositionMod
                 </label>
                 <div className="mt-1 flex gap-2">
                   <input
+                    id="position-sourcing-channels"
+                    name="sourcingChannels"
                     type="text"
                     value={channelInput}
                     onChange={(e) => setChannelInput(e.target.value)}
