@@ -74,7 +74,9 @@ class I18nEngine {
   
   setLocale(locale: Locale): void {
     this.currentLocale = locale;
-    document.documentElement.lang = locale;
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.lang = locale;
+    }
   }
   
   getLocale(): Locale {
@@ -110,7 +112,9 @@ class I18nEngine {
       const raw = localStorage.getItem('talentledger.locale');
       if (raw === 'en' || raw === 'id') {
         this.currentLocale = raw;
-        document.documentElement.lang = raw;
+        if (typeof document !== 'undefined' && document.documentElement) {
+          document.documentElement.lang = raw;
+        }
         return raw;
       }
     } catch {
@@ -118,7 +122,9 @@ class I18nEngine {
     }
     // Default to Indonesian
     this.currentLocale = 'id';
-    document.documentElement.lang = 'id';
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.lang = 'id';
+    }
     return 'id';
   }
   

@@ -15,7 +15,10 @@ class ThemeEngine {
   private mediaQuery: MediaQueryList | null = null;
   
   constructor() {
-    this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    // Only initialize mediaQuery in browser environment
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    }
   }
   
   /**
@@ -66,7 +69,9 @@ class ThemeEngine {
     }
     
     this.activeTheme = theme;
-    document.documentElement.setAttribute(DATA_THEME_ATTR, theme);
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.setAttribute(DATA_THEME_ATTR, theme);
+    }
   }
   
   /**

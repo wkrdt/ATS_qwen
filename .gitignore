@@ -5,8 +5,11 @@ node_modules/
 # Build artifacts
 dist/
 build/
-*.js
+*.css
 
 # Cache and temporary files
 .vite/
+
+# Logs
+*.log
 ```
