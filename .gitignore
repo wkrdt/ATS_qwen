@@ -5,35 +5,27 @@ node_modules/
 # Build artifacts
 dist/
 build/
-target/
+*.js
 
-# Cache directories
-.vite/
+# Temporary files
+*.tmp
+*.log
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# Editors
+.vscode/
+.idea/
+
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 
-# Environment variables
-.env
-.env.local
-*.env.*
-
-# IDE and editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-*.tmp
-
-# Logs
-*.log
-
-# Coverage reports
-coverage/
-htmlcov/
-.coverage
-
-# Test results
-vitest-results.json
+# VCS
+.vite/
 ```
