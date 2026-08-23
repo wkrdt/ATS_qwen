@@ -196,19 +196,19 @@ function loadSettings(): Settings {
     if (raw) {
       const s = JSON.parse(raw) as Settings;
       if (typeof s.sheetUrl === "string")
-        return { sheetUrl: s.sheetUrl, connected: !!s.connected, lastSyncAt: s.lastSyncAt ?? null };
+        return { sheetUrl: s.sheetUrl, connected: !!s.connected, lastSyncAt: s.lastSyncAt ?? null, provider: s.provider ?? "LOCAL_DEVICE" };
     }
   } catch {
     /* ignore */
   }
   // If an embedded sheet URL is provided via environment variable, use it as default
   if (EMBEDDED_SHEET_URL) {
-    return { sheetUrl: EMBEDDED_SHEET_URL, connected: true, lastSyncAt: null };
+    return { sheetUrl: EMBEDDED_SHEET_URL, connected: true, lastSyncAt: null, provider: "GOOGLE_SHEETS" };
   }
-  return { sheetUrl: "", connected: false, lastSyncAt: null };
+  return { sheetUrl: "", connected: false, lastSyncAt: null, provider: "LOCAL_DEVICE" };
 }
 
-const defaultSettings: Settings = { sheetUrl: "", connected: false, lastSyncAt: null };
+const defaultSettings: Settings = { sheetUrl: "", connected: false, lastSyncAt: null, provider: "LOCAL_DEVICE" };
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [db, setDb] = useState<DB>(loadDb);
