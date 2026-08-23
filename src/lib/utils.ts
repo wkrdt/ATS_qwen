@@ -221,3 +221,359 @@ export function findDuplicateCandidates(
     return false;
   });
 }
+
+// ============================================================
+// Chunk 4 — Dashboard, Kanban & Productivity Metrics (PRD §15.3)
+// ============================================================
+
+import type { Application, Position, Company, InterviewSlot } from "../types";
+
+export interface TimeToFillMetric {
+  averageDays: number;
+  count: number;
+  byRequisition?: Record<string, { averageDays: number; count: number }>;
+}
+
+export interface StageConversionMetric {
+  conversionRates: Record<string, number>; // phase -> % advancing
+  phaseCounts: Record<string, number>; // phase -> candidate count
+  dropOffs: Array<{ phase: string; dropOffRate: number; count: number }>;
+}
+
+export interface SourceEffectivenessMetric {
+  sources: Array<{
+    channel: string;
+    applicationsCount: number;
+    interviewedCount: number;
+    hiredCount: number;
+    hireRate: number; // percentage
+  }>;
+}
+
+export interface PipelineHealthMetric {
+  index: number; // 0-100
+  trend: "up" | "down" | "stable";
+  factors: {
+    agingScore: number;
+    stallScore: number;
+    slotCoverageScore: number;
+    noResponseScore: number;
+  };
+}
+
+export interface TimeInStageMetric {
+  stageAverages: Record<string, number>; // phaseCode -> mean days
+}
+
+export interface SlotGapAlert {
+  requisitionId: string;
+  hasGap: boolean;
+  message: string;
+  action?: { navigateTo: string; label: string };
+}
+
+export interface MetricsSummary {
+  timeToFill: TimeToFillMetric;
+  stageConversion: StageConversionMetric;
+  sourceEffectiveness: SourceEffectivenessMetric;
+  pipelineHealth: PipelineHealthMetric;
+  timeInStage: TimeInStageMetric;
+  slotGapAlerts: SlotGapAlert[];
+  cachedAt: number;
+}
+
+/**
+ * Calculate Time-to-Fill metric (PRD §15.3)
+ * Mean days from ApplicationDate→CLOSED (HIRED/FAILED/WITHDRAWN) per requisition/company
+ */
+export function calculateTimeToFill(
+  applications: Application[],
+  ...requisitionIds: string[]
+): TimeToFillMetric {
+  const dayMs = 24 * 60 * 60 * 1000;
+  
+  // Filter to specified requisitions (or all if none specified)
+  const filtered = requisitionIds.length > 0
+    ? applications.filter(app => requisitionIds.includes(app.requisitionId))
+    : applications;
+  
+  // Only closed/filled applications
+  const closedApps = filtered.filter(app => 
+    app.candidateStatus === "HIRED" || 
+    app.candidateStatus === "FAILED" || 
+    app.candidateStatus === "WITHDRAWN"
+  );
+  
+  if (closedApps.length === 0) {
+    return { averageDays: 0, count: 0, byRequisition: {} };
+  }
+  
+  let totalDays = 0;
+  const byReq: Record<string, { totalDays: number; count: number }> = {};
+  
+  for (const app of closedApps) {
+    const days = (app.updatedAt - app.applicationDate) / dayMs;
+    totalDays += days;
+    
+    if (!byReq[app.requisitionId]) {
+      byReq[app.requisitionId] = { totalDays: 0, count: 0 };
+    }
+    byReq[app.requisitionId].totalDays += days;
+    byReq[app.requisitionId].count += 1;
+  }
+  
+  const byRequisition: Record<string, { averageDays: number; count: number }> = {};
+  for (const [reqId, data] of Object.entries(byReq)) {
+    byRequisition[reqId] = {
+      averageDays: Math.round(data.totalDays / data.count),
+      count: data.count,
+    };
+  }
+  
+  return {
+    averageDays: Math.round(totalDays / closedApps.length),
+    count: closedApps.length,
+    byRequisition,
+  };
+}
+
+/**
+ * Calculate Stage Conversion metric (PRD §15.3)
+ * % advancing between consecutive phases with drop-off highlighting
+ */
+export function calculateStageConversion(candidates: import("../types").Candidate[]): StageConversionMetric {
+  const PHASE_ORDER: import("../types").PhaseCode[] = [
+    "SCREENING", "SCREENING_INTERVIEW", "PSIKOTEST", "TECHNICAL_SKILL_ASSESSMENT",
+    "ADDITIONAL_ASSESSMENT", "ADDITIONAL_INTERVIEW", "REFERENCE_CHECK", "BACKGROUND_CHECK",
+    "MCU_MEDICAL", "USER_INTERVIEW", "OFFER", "PLACED", "ONBOARDING"
+  ];
+  
+  const phaseCounts: Record<string, number> = {};
+  const phaseAdvanced: Record<string, number> = {};
+  
+  for (const cand of candidates) {
+    const phase = cand.currentPhaseCode || "SCREENING";
+    phaseCounts[phase] = (phaseCounts[phase] || 0) + 1;
+  }
+  
+  // Calculate advancement: candidates who moved beyond each phase
+  for (const cand of candidates) {
+    const currentIdx = PHASE_ORDER.indexOf(cand.currentPhaseCode as import("../types").PhaseCode);
+    
+    // Count as advanced from all previous phases
+    for (let i = 0; i < currentIdx; i++) {
+      const prevPhase = PHASE_ORDER[i];
+      phaseAdvanced[prevPhase] = (phaseAdvanced[prevPhase] || 0) + 1;
+    }
+  }
+  
+  const conversionRates: Record<string, number> = {};
+  const dropOffs: Array<{ phase: string; dropOffRate: number; count: number }> = [];
+  
+  for (const phase of PHASE_ORDER) {
+    const count = phaseCounts[phase] || 0;
+    const advanced = phaseAdvanced[phase] || 0;
+    
+    if (count > 0) {
+      const rate = Math.round((advanced / count) * 100);
+      conversionRates[phase] = rate;
+      
+      const dropOffRate = 100 - rate;
+      if (dropOffRate > 0) {
+        dropOffs.push({
+          phase,
+          dropOffRate,
+          count: count - advanced,
+        });
+      }
+    }
+  }
+  
+  return { conversionRates, phaseCounts, dropOffs };
+}
+
+/**
+ * Calculate Source Effectiveness metric (PRD §15.3)
+ * Per sourcingChannel: applications → interviewed → hired + hire-rate badge
+ */
+export function calculateSourceEffectiveness(applications: Application[]): SourceEffectivenessMetric {
+  const byChannel: Record<string, { apps: number; interviewed: number; hired: number }> = {};
+  
+  for (const app of applications) {
+    const channel = app.sourcingChannel || "Unknown";
+    if (!byChannel[channel]) {
+      byChannel[channel] = { apps: 0, interviewed: 0, hired: 0 };
+    }
+    
+    byChannel[channel].apps += 1;
+    
+    const interviewedPhases: import("../types").PhaseCode[] = [
+      "SCREENING_INTERVIEW", "PSIKOTEST", "TECHNICAL_SKILL_ASSESSMENT",
+      "ADDITIONAL_ASSESSMENT", "ADDITIONAL_INTERVIEW", "USER_INTERVIEW"
+    ];
+    if (interviewedPhases.includes(app.currentPhaseCode)) {
+      byChannel[channel].interviewed += 1;
+    }
+    
+    if (app.candidateStatus === "HIRED") {
+      byChannel[channel].hired += 1;
+    }
+  }
+  
+  const sources = Object.entries(byChannel)
+    .map(([channel, data]) => ({
+      channel,
+      applicationsCount: data.apps,
+      interviewedCount: data.interviewed,
+      hiredCount: data.hired,
+      hireRate: data.apps > 0 ? Math.round((data.hired / data.apps) * 100) : 0,
+    }))
+    .sort((a, b) => b.hireRate - a.hireRate);
+  
+  return { sources };
+}
+
+/**
+ * Calculate Pipeline Health Index (PRD §15.3)
+ * Composite 0-100 score: aging/stalled candidates, slot coverage ratio, NO_RESPONSE rate
+ */
+export function calculatePipelineHealthIndex(
+  candidates: import("../types").Candidate[],
+  slots: InterviewSlot[]
+): PipelineHealthMetric {
+  const now = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+  
+  // Aging score: penalize candidates older than 30 days
+  const agingThreshold = 30 * dayMs;
+  const agingCandidates = candidates.filter(c => 
+    c.status === "ACTIVE" && (now - c.createdAt) > agingThreshold
+  );
+  const agingScore = Math.max(0, 100 - Math.round((agingCandidates.length / Math.max(1, candidates.length)) * 100));
+  
+  // Stall score: penalize candidates with no movement in 14+ days
+  const stallThreshold = 14 * dayMs;
+  const stalledCandidates = candidates.filter(c => 
+    c.status === "ACTIVE" && (now - c.updatedAt) > stallThreshold
+  );
+  const stallScore = Math.max(0, 100 - Math.round((stalledCandidates.length / Math.max(1, candidates.length)) * 100));
+  
+  // Slot coverage: ratio of OPEN slots to active candidates needing interviews
+  const activeNeedingInterview = candidates.filter(c => 
+    c.status === "ACTIVE" && 
+    c.currentPhaseCode && 
+    c.currentPhaseCode !== "SCREENING"
+  ).length;
+  const openSlots = slots.filter(s => s.assignmentStatus === "OPEN").length;
+  const slotCoverageScore = activeNeedingInterview > 0 
+    ? Math.min(100, Math.round((openSlots / activeNeedingInterview) * 100))
+    : 100;
+  
+  // No-response score: penalize NO_RESPONSE rate
+  const noResponseCount = candidates.filter(c => c.status === "NO_RESPONSE").length;
+  const noResponseScore = Math.max(0, 100 - Math.round((noResponseCount / Math.max(1, candidates.length)) * 100));
+  
+  // Composite index (weighted average)
+  const index = Math.round(
+    (agingScore * 0.3) + 
+    (stallScore * 0.3) + 
+    (slotCoverageScore * 0.2) + 
+    (noResponseScore * 0.2)
+  );
+  
+  // Trend indicator (simplified - would compare to historical in real impl)
+  const trend: "up" | "down" | "stable" = index >= 70 ? "up" : index >= 40 ? "stable" : "down";
+  
+  return {
+    index,
+    trend,
+    factors: { agingScore, stallScore, slotCoverageScore, noResponseScore },
+  };
+}
+
+/**
+ * Calculate Time-in-Stage averages (PRD §15.3)
+ * Mean days candidates spend in each phase
+ */
+export function calculateTimeInStage(candidates: import("../types").Candidate[]): TimeInStageMetric {
+  const now = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+  
+  const stageTotals: Record<string, number> = {};
+  const stageCounts: Record<string, number> = {};
+  
+  for (const cand of candidates) {
+    const phase = cand.currentPhaseCode || "SCREENING";
+    const daysInStage = (now - cand.updatedAt) / dayMs;
+    
+    stageTotals[phase] = (stageTotals[phase] || 0) + daysInStage;
+    stageCounts[phase] = (stageCounts[phase] || 0) + 1;
+  }
+  
+  const stageAverages: Record<string, number> = {};
+  for (const [phase, total] of Object.entries(stageTotals)) {
+    stageAverages[phase] = Math.round(total / (stageCounts[phase] || 1));
+  }
+  
+  return { stageAverages };
+}
+
+/**
+ * Get Slot-Gap Alerts (PRD §11.2, §15.3)
+ * Identify requisitions with candidates but insufficient OPEN slots
+ */
+export function getSlotGapAlerts(
+  candidates: import("../types").Candidate[],
+  slots: InterviewSlot[]
+): SlotGapAlert[] {
+  const alerts: SlotGapAlert[] = [];
+  const reqsWithActiveCandidates = new Set<string>();
+  
+  // Find requisitions with active candidates at interview phases
+  for (const cand of candidates) {
+    if (cand.status === "ACTIVE" && cand.positionId && cand.currentPhaseCode !== "SCREENING") {
+      reqsWithActiveCandidates.add(cand.positionId);
+    }
+  }
+  
+  // Check slot coverage for each requisition
+  for (const reqId of reqsWithActiveCandidates) {
+    const openSlots = slots.filter(s => 
+      s.requisitionId === reqId && s.assignmentStatus === "OPEN"
+    ).length;
+    
+    if (openSlots === 0) {
+      alerts.push({
+        requisitionId: reqId,
+        hasGap: true,
+        message: `No open interview slots for requisition ${reqId}`,
+        action: { navigateTo: "interviews", label: "Create slots" },
+      });
+    }
+  }
+  
+  return alerts;
+}
+
+/**
+ * Aggregate all metrics into cached summary (PRD §15.3)
+ * Supports visibility scoping via pre-filtered inputs
+ */
+export function aggregateMetrics(params: {
+  applications: Application[];
+  candidates: import("../types").Candidate[];
+  positions: Position[];
+  companies: Company[];
+  slots: InterviewSlot[];
+}): MetricsSummary {
+  return {
+    timeToFill: calculateTimeToFill(params.applications),
+    stageConversion: calculateStageConversion(params.candidates),
+    sourceEffectiveness: calculateSourceEffectiveness(params.applications),
+    pipelineHealth: calculatePipelineHealthIndex(params.candidates, params.slots),
+    timeInStage: calculateTimeInStage(params.candidates),
+    slotGapAlerts: getSlotGapAlerts(params.candidates, params.slots),
+    cachedAt: Date.now(),
+  };
+}
+
