@@ -19,7 +19,6 @@ import {
 
 const EMPTY: CandidateInput = {
   name: "",
-  email: "",
   phone: "",
   positionId: null,
   stage: "Sourced",
@@ -38,17 +37,16 @@ function CandidateForm({
 }) {
   const { db, companiesById, deleteCandidate, toast, askConfirm } = useStore();
   const [form, setForm] = useState<CandidateInput>(initial);
-  const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const next: typeof errors = {};
-    if (!form.name.trim()) next.name = "Candidate name is required.";
-    if (!form.email.trim()) next.email = "An email is required.";
-    else if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) next.email = "That email doesn't look right.";
+    if (!form.name.trim()) next.name = "Full name is required.";
+    if (!form.phone.trim()) next.phone = "Phone number is required.";
     setErrors(next);
     if (Object.keys(next).length) return;
-    onSubmit({ ...form, name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), note: form.note.trim() });
+    onSubmit({ ...form, name: form.name.trim(), phone: form.phone.trim(), note: form.note.trim() });
   };
 
   const grouped = db.companies
@@ -72,27 +70,29 @@ function CandidateForm({
         />
       </Field>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Email" error={errors.email}>
-          <TextInput
-            id="candidate-email"
-            name="email"
-            value={form.email}
-            invalid={!!errors.email}
-            onChange={(e) => {
-              setForm((f) => ({ ...f, email: e.target.value }));
-              setErrors((er) => ({ ...er, email: undefined }));
-            }}
-            placeholder="name@mail.com"
-            inputMode="email"
-          />
-        </Field>
-        <Field label="Phone" hint="optional">
+        <Field label="Phone" error={errors.phone}>
           <TextInput
             id="candidate-phone"
             name="phone"
             value={form.phone}
-            onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+            invalid={!!errors.phone}
+            onChange={(e) => {
+              setForm((f) => ({ ...f, phone: e.target.value }));
+              setErrors((er) => ({ ...er, phone: undefined }));
+            }}
             placeholder="+62 …"
+            inputMode="tel"
+          />
+        </Field>
+        <Field label="CV File" hint="optional">
+          <input
+            type="file"
+            accept=".pdf,.doc,.docx"
+            onChange={(e) => {
+              const file = e.target.files?.[0] || null;
+              setForm((f) => ({ ...f, cvFile: file }));
+            }}
+            className="block w-full text-sm text-mist file:mr-3 file:rounded-md file:border-0 file:bg-pine-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-pine-700 hover:file:bg-pine-100"
           />
         </Field>
       </div>
@@ -208,7 +208,7 @@ export function CandidatesPage() {
       const pos = k.positionId ? positionsById.get(k.positionId) : null;
       return (
         k.name.toLowerCase().includes(q) ||
-        k.email.toLowerCase().includes(q) ||
+        k.phone.includes(q) ||
         k.source.toLowerCase().includes(q) ||
         (pos?.title.toLowerCase().includes(q) ?? false)
       );
@@ -404,12 +404,10 @@ export function CandidatesPage() {
                         </div>
                         <div className="mt-2.5 flex items-center gap-1.5 pl-[26px]">
                           <Chip className={`${meta.chip} text-[10.5px]`}>{k.source}</Chip>
-                          {k.email && (
-                            <span className="flex min-w-0 items-center gap-1 text-[10.5px] text-faint">
-                              <IconMail size={11} className="shrink-0" />
-                              <span className="truncate">{k.email}</span>
-                            </span>
-                          )}
+                          <span className="flex min-w-0 items-center gap-1 text-[10.5px] text-faint">
+                            <IconWhatsapp size={11} className="shrink-0" />
+                            <span className="truncate">{k.phone}</span>
+                          </span>
                           <span className="ml-auto shrink-0 font-mono text-[10px] text-faint">{timeAgo(k.updatedAt)}</span>
                         </div>
                       </article>
@@ -444,7 +442,6 @@ export function CandidatesPage() {
             editingId={panel.candidate.id}
             initial={{
               name: panel.candidate.name,
-              email: panel.candidate.email,
               phone: panel.candidate.phone,
               positionId: panel.candidate.positionId,
               stage: panel.candidate.stage,

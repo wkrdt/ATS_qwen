@@ -107,7 +107,6 @@ export interface PositionInput {
 
 export interface CandidateInput {
   name: string;
-  email: string;
   phone: string;
   positionId: string | null;
   stage?: Stage;
@@ -562,16 +561,36 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addCandidate = useCallback(
     (input: CandidateInput) => {
       const now = Date.now();
-      // Generate CID if not provided per PRD §6
-      const cid = input.cid || generateCID();
+      // Generate CID per PRD §6
+      const cid = generateCID();
       // Normalize phone to E.164 per PRD §7 Candidates
-      const normalizedPhone = normalizePhoneE164(input.phone) || input.phone;
+      const normalizedPhone = normalizePhoneE164(input.phone);
+      
+      if (!normalizedPhone) {
+        toast("error", "Invalid phone number", "Please enter a valid phone number in E.164 format.");
+        return "";
+      }
+      
+      // Duplication check (PRD §10.2) - Check Name + Phone
+      const duplicates = findDuplicateCandidates(dbRef.current.candidates, input.phone);
+      if (duplicates.length > 0) {
+        // Check if same recruiter owns it
+        const sameOwner = duplicates.find(d => d.createdBy === "current_user");
+        if (sameOwner) {
+          toast("error", "Duplicate candidate", `You already have this candidate (${sameOwner.fullName}) in your pipeline.`);
+          return "";
+        } else {
+          // Cross-recruiter duplicate
+          const otherRecruiter = duplicates[0].createdBy;
+          toast("error", "Candidate exists", `This candidate is being processed by another recruiter.`);
+          return "";
+        }
+      }
       
       const rec: Candidate = { 
         id: cid, 
-        fullName: input.name,
+        fullName: input.name.trim(),
         phone: normalizedPhone,
-        email: input.email,
         positionId: input.positionId,
         createdBy: "current_user", // TODO: Replace with actual user ID from context
         status: "ACTIVE",
@@ -592,7 +611,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       pushRecord("Candidates", rec, rec.fullName);
       return rec.id;
     },
-    [pushRecord]
+    [pushRecord, toast]
   );
 
   const updateCandidate = useCallback(
@@ -602,11 +621,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const candidates = d.candidates.map((k) => {
           if (k.id !== id) return k;
           // Normalize phone if changed
-          const normalizedPhone = input.phone ? (normalizePhoneE164(input.phone) || input.phone) : k.phone;
+          const normalizedPhone = input.phone ? (normalizePhoneE164(input.phone) || k.phone) : k.phone;
           rec = { 
             ...k, 
             fullName: input.name || k.fullName,
-            email: input.email || k.email,
             phone: normalizedPhone,
             positionId: input.positionId !== undefined ? input.positionId : k.positionId,
             stage: input.stage || k.stage,
