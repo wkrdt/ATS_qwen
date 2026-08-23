@@ -127,13 +127,17 @@ export type {
   RescheduleRequest,
   
   // Interviews & Evaluations - PRD §7
-  // Note: Interview and InterviewEvaluation are not yet defined in types.ts
+  Interview,
+  InterviewEvaluation,
   
-  // Questionnaires - PRD §7
-  // Note: QuestionnaireDefinition and QuestionnaireResponse are not yet defined in types.ts
+  // Feedback Templates - PRD §8.5
+  FeedbackTemplate,
   
   // Documents & Reports - PRD §13
-  // Note: Document type is not yet defined in types.ts
+  Report,
+  ReportScope,
+  ReportFormat,
+  ReportDeliveryMethod,
   Contract,
   DocumentType,
   
@@ -171,6 +175,7 @@ export {
   POSITION_STATUSES,
   STATUS_META,
   REJECTION_REASONS,
+  FEEDBACK_TEMPLATES,
   ACTIVE_STAGES,
   STAGE_META,
 } from './types';
