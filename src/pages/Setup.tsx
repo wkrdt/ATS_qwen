@@ -113,6 +113,8 @@ export function SetupPage() {
           <div className="relative flex-1">
             <IconLink size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
             <TextInput
+              id="script-url"
+              name="scriptUrl"
               value={url}
               onChange={(e) => {
                 setUrl(e.target.value);
