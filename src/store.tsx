@@ -153,6 +153,8 @@ interface StoreValue {
   updateCandidate: (id: string, input: CandidateInput) => void;
   deleteCandidate: (id: string) => void;
 
+  updateUser: (id: string, input: Partial<User>) => void;
+
   addContract: (input: ContractInput) => string;
   updateContract: (id: string, input: ContractInput) => void;
   deleteContract: (id: string) => void;
@@ -699,6 +701,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       pushRemove("Candidates", id, "The deletion");
     },
     [pushRemove]
+  );
+
+  /* ---------------- users ---------------- */
+
+  const updateUser = useCallback(
+    (id: string, input: Partial<User>) => {
+      let rec: User | null = null;
+      setDb((d) => {
+        const users = d.users.map((u) => {
+          if (u.id !== id) return u;
+          rec = { ...u, ...input, updatedAt: Date.now() };
+          return rec;
+        });
+        return withLog({ ...d, users }, "user", `User ${input.name ?? ""} profile updated`);
+      });
+      if (rec) pushRecord("Users", rec, input.name ?? "User");
+    },
+    [pushRecord]
   );
 
   /* ---------------- contracts ---------------- */
@@ -1303,6 +1323,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     updateCandidate,
     setCandidateStage,
     deleteCandidate,
+    updateUser,
     addContract,
     updateContract,
     deleteContract,

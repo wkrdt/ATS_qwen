@@ -5,7 +5,7 @@ import { IconUser, IconMail, IconPhone, IconBriefcase, IconPencil } from "../com
 import type { User } from "../types";
 
 export function SettingsPage() {
-  const { db, toast } = useStore();
+  const { db, toast, updateUser } = useStore();
   const [panel, setPanel] = useState<{ mode: "editProfile"; user: User } | null>(null);
 
   // Get current user (first active user for demo)
@@ -135,7 +135,8 @@ export function SettingsPage() {
           <ProfileForm
             user={currentUser}
             onSave={(updates) => {
-              // Will be implemented in store
+              db.users.find((u) => u.id === currentUser.id) && 
+                updateUser(currentUser.id, updates);
               toast("success", "Profile updated", "Your details have been saved.");
               setPanel(null);
             }}
