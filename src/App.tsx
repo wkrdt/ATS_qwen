@@ -17,7 +17,7 @@ import {
 } from "./components/icons";
 import { DashboardPage } from "./pages/Dashboard";
 import { CompaniesPage } from "./pages/Companies";
-import { PositionsPage } from "./pages/Positions";
+import { RequisitionsPage } from "./pages/Requisitions";
 import { CandidatesPage } from "./pages/Candidates";
 import { SetupPage } from "./pages/Setup";
 import { SettingsPage } from "./pages/Settings";
@@ -70,7 +70,7 @@ function Shell() {
   const { db, syncState, settings } = useStore();
   const [page, setPage] = useState<Page>(() => {
     const saved = localStorage.getItem(LS_PAGE) as Page | null;
-    return saved && ["dashboard", "companies", "positions", "candidates", "setup"].includes(saved)
+    return saved && ["dashboard", "companies", "requisitions", "candidates", "setup"].includes(saved)
       ? saved
       : "dashboard";
   });
@@ -120,7 +120,7 @@ function Shell() {
   const nav: NavDef[] = [
     { id: "dashboard", label: "Dashboard", icon: <IconGrid size={17} /> },
     { id: "companies", label: "Companies", icon: <IconBuilding size={17} />, count: db.companies.length },
-    { id: "positions", label: "Positions", icon: <IconBriefcase size={17} />, count: db.positions.length },
+    { id: "requisitions", label: "Requisitions", icon: <IconBriefcase size={17} />, count: db.positions.length },
     { id: "candidates", label: "Candidates", icon: <IconUsers size={17} />, count: db.candidates.length },
     { id: "settings", label: "Settings", icon: <IconTable size={17} /> },
     { id: "help", label: "Help", icon: <IconHelpCircle size={17} /> },
@@ -137,9 +137,9 @@ function Shell() {
     <div className="flex items-center gap-3">
       <LogoMark size={34} />
       <div>
-        <p className="font-display text-[17px] leading-none font-bold tracking-tight">TalentLedger</p>
+        <p className="font-display text-[17px] leading-none font-bold tracking-tight">TAPAK</p>
         <p className="mt-1 font-mono text-[9.5px] font-medium tracking-[0.16em] text-pine-400 uppercase">
-          Freelance recruiter ATS
+          Recruitment Tracker
         </p>
       </div>
     </div>
@@ -196,7 +196,7 @@ function Shell() {
         <div className="sticky top-0 z-40 border-b border-pine-800 bg-pine-950 text-paper md:hidden">
           <div className="flex items-center gap-2.5 px-4 pt-3 pb-2">
             <LogoMark size={28} />
-            <p className="font-display text-[15px] font-bold">TalentLedger</p>
+            <p className="font-display text-[15px] font-bold">TAPAK</p>
             <span className={`ml-auto h-2 w-2 rounded-full ${syncDot}`} aria-label="Sync status" />
           </div>
           <nav className="flex gap-1 overflow-x-auto px-2 pb-2">
@@ -221,7 +221,7 @@ function Shell() {
             <div key={page} className="anim-rise">
               {page === "dashboard" && <DashboardPage navigate={setPage} />}
               {page === "companies" && <CompaniesPage />}
-              {page === "positions" && <PositionsPage />}
+              {page === "requisitions" && <RequisitionsPage />}
               {page === "candidates" && <CandidatesPage />}
               {page === "setup" && <SetupPage />}
             </div>

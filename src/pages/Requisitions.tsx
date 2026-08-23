@@ -56,14 +56,14 @@ const DEFAULT_PHASES = [
   { code: "ONBOARDING", enabled: true, required: false },
 ];
 
-export function PositionsPage() {
+export function RequisitionsPage() {
   const { db, addPosition, updatePosition, deletePosition, toast } = useStore();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<PositionStatus | "ALL">("ALL");
 
-  const filteredPositions = db.positions.filter((pos) => {
+  const filteredRequisitions = db.positions.filter((pos) => {
     const matchesSearch =
       searchQuery === "" ||
       pos.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -98,7 +98,7 @@ export function PositionsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-pine-950">Positions</h1>
+          <h1 className="text-2xl font-bold text-pine-950">Requisitions</h1>
           <p className="mt-1 text-sm text-pine-600">
             Manage job requisitions and track hiring progress
           </p>
@@ -182,7 +182,7 @@ export function PositionsPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-linedark/50">
-            {filteredPositions.length === 0 ? (
+            {filteredRequisitions.length === 0 ? (
               <tr>
                 <td colSpan={9} className="px-4 py-12 text-center">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-pine-50">
@@ -197,7 +197,7 @@ export function PositionsPage() {
                 </td>
               </tr>
             ) : (
-              filteredPositions.map((pos) => {
+              filteredRequisitions.map((pos) => {
                 const company = getCompany(pos.companyId);
                 const isExpanded = expandedRows.has(pos.id);
                 return (
