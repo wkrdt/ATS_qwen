@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import type { Candidate, Stage } from "../types";
 import { ACTIVE_STAGES, SOURCES, STAGE_META } from "../types";
 import { useStore, type CandidateInput } from "../store";
-import { timeAgo } from "../lib/utils";
+import { timeAgo, generateCID, normalizePhoneE164, formatPhoneDisplay, makeWhatsAppLink, findDuplicateCandidates } from "../lib/utils";
 import { Avatar, Btn, Chip, EmptyState, Field, IconBtn, Select, SlideOver, TextArea, TextInput } from "../components/ui";
 import {
   IconBriefcase,
@@ -14,6 +14,7 @@ import {
   IconTrash,
   IconUsers,
   IconX,
+  IconWhatsapp,
 } from "../components/icons";
 
 const EMPTY: CandidateInput = {

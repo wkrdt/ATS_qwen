@@ -2,6 +2,8 @@ export function uid(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 }
 
+import type { Candidate } from "../types";
+
 export function timeAgo(ts: number): string {
   const s = Math.max(1, Math.floor((Date.now() - ts) / 1000));
   if (s < 60) return `${s}s ago`;
@@ -139,4 +141,83 @@ export function formatCurrency(amount: number): string {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+/** Generate CID (Candidate ID) with pattern ^[0-9A-F]{4}-[A-Z0-9]{4}$ per PRD §6 */
+export function generateCID(): string {
+  const hex = "0123456789ABCDEF";
+  const alnum = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let part1 = "";
+  let part2 = "";
+  for (let i = 0; i < 4; i++) part1 += hex[Math.floor(Math.random() * 16)];
+  for (let i = 0; i < 4; i++) part2 += alnum[Math.floor(Math.random() * 36)];
+  return `${part1}-${part2}`;
+}
+
+/** Validate CID format per PRD §6 pattern ^[0-9A-F]{4}-[A-Z0-9]{4}$ */
+export function isValidCID(cid: string): boolean {
+  return /^[0-9A-F]{4}-[A-Z0-9]{4}$/.test(cid);
+}
+
+/** Normalize phone to E.164 format per PRD §7 Candidates - returns null if invalid */
+export function normalizePhoneE164(phone: string): string | null {
+  const raw = phone.trim();
+  if (!raw) return null;
+  // Remove common separators
+  const cleaned = raw.replace(/[\s\-\.\(\)]/g, "");
+  // Check if starts with + or convert local ID numbers
+  let normalized = cleaned;
+  if (!normalized.startsWith("+")) {
+    // Handle Indonesian local format (0xxx -> +62xxx)
+    if (normalized.startsWith("0")) {
+      normalized = "+62" + normalized.slice(1);
+    } else if (/^\d+$/.test(normalized) && normalized.length >= 10 && normalized.length <= 13) {
+      // Assume Indonesian mobile without country code
+      normalized = "+62" + normalized;
+    } else {
+      return null; // Invalid format
+    }
+  }
+  // Basic E.164 validation: + followed by 7-15 digits
+  if (!/^\+\d{7,15}$/.test(normalized)) {
+    return null;
+  }
+  return normalized;
+}
+
+/** Format phone for display (E.164 to readable format) */
+export function formatPhoneDisplay(phone: string): string {
+  if (!phone) return "";
+  const normalized = normalizePhoneE164(phone);
+  if (!normalized) return phone;
+  // Simple formatting: +XX XXXX XXXX
+  const digits = normalized.replace(/\D/g, "");
+  if (digits.length > 11) {
+    return `+${digits.slice(0, 2)} ${digits.slice(2, 6)} ${digits.slice(6, 10)} ${digits.slice(10)}`;
+  }
+  return `+${digits.slice(0, 2)} ${digits.slice(2, 6)} ${digits.slice(6)}`;
+}
+
+/** Generate WhatsApp wa.me link from E.164 phone number */
+export function makeWhatsAppLink(phone: string): string | null {
+  const normalized = normalizePhoneE164(phone);
+  if (!normalized) return null;
+  const digits = normalized.replace(/\D/g, "");
+  return `https://wa.me/${digits}`;
+}
+
+/** Check for candidate duplication based on phone or email */
+export function findDuplicateCandidates(
+  candidates: Candidate[],
+  phone: string,
+  email?: string
+): Candidate[] {
+  const normalizedPhone = normalizePhoneE164(phone);
+  const normalizedEmail = email?.trim().toLowerCase();
+  
+  return candidates.filter((c) => {
+    if (normalizedPhone && normalizePhoneE164(c.phone) === normalizedPhone) return true;
+    if (normalizedEmail && c.email?.toLowerCase() === normalizedEmail) return true;
+    return false;
+  });
 }
