@@ -55,8 +55,8 @@ const ACTIVITY_DOT: Record<string, string> = {
 export function DashboardPage({ navigate }: { navigate: (p: Page) => void }) {
   const { db, companiesById, resetDemo } = useStore();
 
-  const openPositions = db.positions.filter((p) => p.status === "Open");
-  const onHold = db.positions.filter((p) => p.status === "On Hold").length;
+  const openPositions = db.positions.filter((p) => p.requisitionStatus === "Open");
+  const onHold = db.positions.filter((p) => p.requisitionStatus === "On Hold").length;
   const activeCandidates = db.candidates.filter((k) => k.stage !== "Placed" && k.stage !== "Rejected");
   const atInterview = db.candidates.filter((k) => k.stage === "Interview").length;
   const placedThisMonth = db.candidates.filter((k) => k.stage === "Placed" && isThisMonth(k.updatedAt));
