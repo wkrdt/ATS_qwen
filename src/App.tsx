@@ -16,6 +16,8 @@ import { CompaniesPage } from "./pages/Companies";
 import { PositionsPage } from "./pages/Positions";
 import { CandidatesPage } from "./pages/Candidates";
 import { SetupPage } from "./pages/Setup";
+import { SettingsPage } from "./pages/Settings";
+import { HelpPage } from "./pages/Help";
 
 const LS_PAGE = "talentledger.page.v1";
 
@@ -76,6 +78,8 @@ function Shell() {
     { id: "companies", label: "Companies", icon: <IconBuilding size={17} />, count: db.companies.length },
     { id: "positions", label: "Positions", icon: <IconBriefcase size={17} />, count: db.positions.length },
     { id: "candidates", label: "Candidates", icon: <IconUsers size={17} />, count: db.candidates.length },
+    { id: "settings", label: "Settings", icon: <IconTable size={17} /> },
+    { id: "help", label: "Help", icon: <IconHelpCircle size={17} /> },
   ];
 
   const syncDot = {
