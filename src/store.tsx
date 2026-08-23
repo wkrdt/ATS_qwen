@@ -28,7 +28,8 @@ import type {
   RescheduleDisposition,
   Application,
   User,
-  PhaseCode
+  PhaseCode,
+  Stage
 } from "./types";
 import { STATUS_TRANSITIONS, CANDIDATE_STATUS_META } from "./types";
 import { mergeById, uid, generateCID, normalizePhoneE164, daysUntil, isPast, parseTimeToMs, formatTime, fmtDate, generateMeetCode, getPhaseDisplayName } from "./lib/utils";
@@ -105,10 +106,14 @@ export interface PositionInput {
 }
 
 export interface CandidateInput {
-  fullName: string;
+  name: string;
+  email: string;
   phone: string;
-  cvFile?: File | null;
   positionId: string | null;
+  stage?: Stage;
+  source?: string;
+  note?: string;
+  cvFile?: File | null;
 }
 
 export interface ContractInput {
