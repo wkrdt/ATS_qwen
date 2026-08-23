@@ -5,6 +5,9 @@ node_modules/
 # Build artifacts
 dist/
 
-# IDE
+# Vite/Vitest cache
 .vite/
+
+# Logs
+*.log
 ```

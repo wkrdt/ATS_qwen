@@ -587,6 +587,35 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }
       }
       
+      // Handle CV file upload per PRD §7 Candidates
+      let cvFileId: string | undefined;
+      let cvFileName: string | undefined;
+      let cvUploadedAt: number | undefined;
+      
+      if (input.cvFile) {
+        cvFileId = `CV-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+        cvFileName = input.cvFile.name;
+        cvUploadedAt = now;
+        // In offline mode, store file locally; in connected mode, upload to Drive via adapter
+        // For now, simulate local storage
+        try {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const result = e.target?.result as string;
+            localStorage.setItem(`cv:${cvFileId}`, JSON.stringify({
+              name: input.cvFile?.name,
+              type: input.cvFile?.type,
+              size: input.cvFile?.size,
+              data: result,
+              uploadedAt: now
+            }));
+          };
+          reader.readAsDataURL(input.cvFile);
+        } catch (err) {
+          console.warn("CV file storage failed:", err);
+        }
+      }
+      
       const rec: Candidate = { 
         id: cid, 
         fullName: input.name.trim(),
@@ -598,6 +627,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         stage: input.stage,
         source: input.source,
         note: input.note,
+        cvFileId,
+        cvFileName,
+        cvUploadedAt,
         createdAt: now, 
         updatedAt: now 
       };
