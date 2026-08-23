@@ -173,7 +173,15 @@ function loadDb(): DB {
       Array.isArray(parsed.positions) &&
       Array.isArray(parsed.candidates) &&
       Array.isArray(parsed.contracts) &&
-      Array.isArray(parsed.activity)
+      Array.isArray(parsed.activity) &&
+      Array.isArray(parsed.sourcingResources) &&
+      Array.isArray(parsed.auditLog) &&
+      Array.isArray(parsed.users) &&
+      Array.isArray(parsed.applications) &&
+      Array.isArray(parsed.interviewSlots) &&
+      Array.isArray(parsed.configs) &&
+      Array.isArray(parsed.retentionLog) &&
+      Array.isArray(parsed.portalSessionTokens)
     )
       return parsed;
     return buildSeed();
