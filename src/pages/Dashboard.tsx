@@ -101,7 +101,7 @@ export function DashboardPage({ navigate }: { navigate: (p: Page) => void }) {
             <div>
               <h2 className="font-display text-xl font-bold text-ink">Set up your desk in three moves</h2>
               <p className="mt-1 max-w-lg text-sm leading-relaxed text-mist">
-                TalentLedger mirrors a Google Sheet one-to-one: every client, position and candidate you add
+                TAPAK mirrors a Google Sheet one-to-one: every client, position and candidate you add
                 becomes a row. Start local, connect the sheet whenever you are ready.
               </p>
             </div>

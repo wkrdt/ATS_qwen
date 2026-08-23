@@ -4,7 +4,7 @@
  * NOTE: written without template literals so it can be embedded safely.
  */
 export const APPS_SCRIPT_CODE = String.raw`/**
- * TalentLedger — Google Sheets backend
+ * TAPAK — Google Sheets backend
  * Sheets used: Companies, Positions, Candidates (auto-created on first run)
  * Deploy: Deploy > New deployment > Web app
  *   Execute as: Me · Who has access: Anyone
@@ -94,7 +94,7 @@ function json_(obj) {
 function doGet(e) {
   var action = (e && e.parameter && e.parameter.action) || 'ping';
   if (action === 'ping') {
-    return json_({ ok: true, app: 'TalentLedger', time: new Date().toISOString() });
+    return json_({ ok: true, app: 'TAPAK', time: new Date().toISOString() });
   }
   if (action === 'getAll') {
     return json_({

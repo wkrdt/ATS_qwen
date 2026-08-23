@@ -19,7 +19,7 @@ import {
 const STEPS = [
   {
     t: "Create a fresh Google Sheet",
-    d: "sheets.new — name it something like “TalentLedger — My Desk”. The script creates the three tabs itself.",
+    d: "sheets.new — name it something like “TAPAK — My Desk”. The script creates the three tabs itself.",
   },
   {
     t: "Open Apps Script and paste the code",
